@@ -1,4 +1,8 @@
 <?php
+/* 2026-12-10 / 1.7.1: uživatelské volby zobrazení poloh a dobrovolného záznamu při sdílení. */
+/* 2026-12-06 / 1.1.15: validace společných předvoleb grafů. */
+/* 2026-12-06 / 1.1.13: procentuální rozměry karty, oddělené klíče pro bezpečný převod.
+ * 2026-12-06 / 1.1.7: rozměry a průhlednost karty GPS v uživatelské konfiguraci. Předpony s text, n číslo, a pole, o objekt, b bool. */
 
 declare(strict_types=1);
 namespace OCA\HcNavigation\Service;
@@ -16,6 +20,7 @@ class SettingsService {
         $value = $this->config->getUserValue($this->uid(), Application::APP_ID, $key, '');
         return $value !== '' && is_numeric($value) ? (float)$value : null;
     }
+    /** Načte nastavení přihlášeného uživatele; vrátí pole bez zápisu. */
     public function load(): array {
         return [
             'mapLayer' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'map_layer', 'osm'),
@@ -24,6 +29,17 @@ class SettingsService {
             'defaultTravelMode' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'default_travel_mode', 'walking'),
             'directNavigation' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'direct_navigation', '0') === '1',
             'customNavigationUrl' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'custom_navigation_url', ''),
+            'trackCardWidthPercent' => $this->nullableNumber('track_card_width_percent'),
+            'trackCardHeightPercent' => $this->nullableNumber('track_card_height_percent'),
+            'trackCardWidth' => $this->nullableNumber('track_card_width'),
+            'trackCardHeight' => $this->nullableNumber('track_card_height'),
+            'trackCardOpacity' => $this->nullableNumber('track_card_opacity'),
+            'trackChartAxis' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'track_chart_axis', 'time'),
+            'trackChartLayout' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'track_chart_layout', 'combined'),
+            'trackChartShowBreaks' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'track_chart_breaks', '0') === '1',
+            'trackChartHistogram' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'track_chart_histogram', 'Speed'),
+            'recordWhileSharing' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'record_while_sharing', '0') === '1',
+            'showSharedLocations' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'show_shared_locations', '1') === '1',
             'overlayOpacity' => (int)$this->config->getUserValue($this->uid(), Application::APP_ID, 'overlay_opacity', '88'),
             'lastLatitude' => $this->nullableNumber('last_latitude'),
             'lastLongitude' => $this->nullableNumber('last_longitude'),
@@ -31,6 +47,7 @@ class SettingsService {
             'lastLocatedAt' => $this->nullableNumber('last_located_at'),
         ];
     }
+    /** Validuje dodané preference, zapíše pouze platné hodnoty a vrátí výsledné nastavení uživatele. */
     public function validateAndSave(array $aValues): array {
         $sMapLayer = (string)($aValues['mapLayer'] ?? 'osm');
         $nDefaultZoom = (int)($aValues['defaultZoom'] ?? 14);
@@ -45,6 +62,14 @@ class SettingsService {
         $nDefaultZoom = max(2, min(19, $nDefaultZoom));
         if ($sCustomUrl !== '' && !preg_match('#^https?://#i', $sCustomUrl)) throw new \InvalidArgumentException($this->l->t('Custom navigation URL must start with http:// or https://.'));
         $sUid = $this->uid();
+        foreach (['recordWhileSharing'=>'record_while_sharing','showSharedLocations'=>'show_shared_locations'] as $sField=>$sKey) if (isset($aValues[$sField]) && is_bool($aValues[$sField])) $this->config->setUserValue($sUid, Application::APP_ID, $sKey, $aValues[$sField] ? '1' : '0');
+        foreach (['trackCardWidthPercent'=>['track_card_width_percent',25,100],'trackCardHeightPercent'=>['track_card_height_percent',20,100],'trackCardWidth'=>['track_card_width',240,1100],'trackCardHeight'=>['track_card_height',180,900],'trackCardOpacity'=>['track_card_opacity',45,100]] as $sField=>$aBounds) {
+            if (isset($aValues[$sField]) && is_numeric($aValues[$sField])) $this->config->setUserValue($sUid, Application::APP_ID, $aBounds[0], (string)max($aBounds[1], min($aBounds[2], (int)$aValues[$sField])));
+        }
+        foreach (['trackChartAxis'=>['track_chart_axis',['time','distance']], 'trackChartLayout'=>['track_chart_layout',['combined','separate']], 'trackChartHistogram'=>['track_chart_histogram',['Elevation profile','Speed','Temperature','Heart rate','Cadence','Power']]] as $sField=>$aChoice) {
+            if (isset($aValues[$sField]) && in_array($aValues[$sField], $aChoice[1], true)) $this->config->setUserValue($sUid, Application::APP_ID, $aChoice[0], $aValues[$sField]);
+        }
+        if (isset($aValues['trackChartShowBreaks']) && is_bool($aValues['trackChartShowBreaks'])) $this->config->setUserValue($sUid, Application::APP_ID, 'track_chart_breaks', $aValues['trackChartShowBreaks'] ? '1' : '0');
         $this->config->setUserValue($sUid, Application::APP_ID, 'map_layer', $sMapLayer);
         $this->config->setUserValue($sUid, Application::APP_ID, 'default_zoom', (string)$nDefaultZoom);
         $this->config->setUserValue($sUid, Application::APP_ID, 'navigation_provider', $sProvider);

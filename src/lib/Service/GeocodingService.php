@@ -1,14 +1,16 @@
 <?php
+/* 2026-12-06 / 1.1.7: User-Agent z metadat aplikace. Předpony s text, n číslo, o objekt, a pole. */
 
 declare(strict_types=1);
 namespace OCA\HcNavigation\Service;
 
 use OCA\HcNavigation\AppInfo\Application;
 use OCP\Http\Client\IClientService;
+use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 
 class GeocodingService {
-    public function __construct(private IClientService $clientService, private LoggerInterface $logger) {}
+    public function __construct(private IClientService $clientService, private LoggerInterface $logger, private IAppManager $oAppManager) {}
 
     public function search(string $sQuery, string $sLatitude = '', string $sLongitude = '', string $sLanguage = ''): array {
         $sQuery = trim($sQuery);
@@ -30,7 +32,7 @@ class GeocodingService {
             $oClient = $this->clientService->newClient();
             $sUrl = 'https://photon.komoot.io/api?' . http_build_query($aParams, '', '&', PHP_QUERY_RFC3986);
             $oResponse = $oClient->get($sUrl, [
-                'headers' => ['Accept' => 'application/geo+json, application/json', 'User-Agent' => 'HC-Navigation/' . Application::VERSION . ' (+https://github.com/hacesoft/Places-and-Navigation)'],
+                'headers' => ['Accept' => 'application/geo+json, application/json', 'User-Agent' => 'HC-Navigation/' . $this->oAppManager->getAppVersion(Application::APP_ID) . ' (+https://github.com/hacesoft/Places-and-Navigation)'],
                 'timeout' => 12,
             ]);
             $nStatus = $oResponse->getStatusCode();

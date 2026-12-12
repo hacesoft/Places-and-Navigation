@@ -1,4 +1,8 @@
 <?php
+/* 2026-12-06 / 1.1.8: verze přímo z nasazeného info.xml, bez závislosti na cache metadat. Předpony s text, a pole, m smíšená hodnota, o objekt. */
+/* 2026-12-06 / 1.1.7: verze z nativních metadat Nextcloudu. */
+/* 2026-12-03 / 1.0.1: Stálé názvy zdrojů a aktuální závislost Core. Maďarská notace: h = DOM prvek, o = objekt, s = řetězec, b = bool, a = pole, fn = funkce. */
+
 
 declare(strict_types=1);
 
@@ -23,6 +27,24 @@ final class PageController extends Controller {
         parent::__construct(Application::APP_ID, $request);
     }
 
+    /**
+     * Vrátí verzi skutečně nasazených souborů z lokálního manifestu.
+     * Bez vstupů a zápisu; při nečitelném nebo neplatném manifestu vrátí
+     * prázdnou hodnotu místo potenciálně zastaralé verze z cache Nextcloudu.
+     */
+    private function getDeployedVersion(): string {
+        $sInfoPath = dirname(__DIR__, 2) . '/appinfo/info.xml';
+        if (!is_readable($sInfoPath)) {
+            return '';
+        }
+        $sInfo = file_get_contents($sInfoPath, false, null, 0, 262144);
+        if ($sInfo === false || !preg_match('/<version>\s*(\d+\.\d+\.\d+)\s*<\/version>/', $sInfo, $aMatches)) {
+            return '';
+        }
+        return $aMatches[1];
+    }
+
+    /** Zobrazí aplikaci s aktuální verzí a požadavky Core; čte lokální metadata a relaci. */
     #[NoAdminRequired]
     #[NoCSRFRequired]
     public function index(): TemplateResponse {
@@ -37,12 +59,12 @@ final class PageController extends Controller {
 
         // install.sh validates the manifest strictly. The fallback keeps a
         // useful page diagnostic visible after an incomplete manual copy.
-        $sRequiredCoreVersion = (string)($aManifest['requiredVersion'] ?? '0.18.8');
+        $sRequiredCoreVersion = (string)($aManifest['requiredVersion'] ?? '0.31.6');
         $sCoreDownloadUrl = (string)($aManifest['downloadUrl'] ?? 'https://github.com/hacesoft/core/tree/HEAD/release');
 
         $response = new TemplateResponse(Application::APP_ID, 'main', [
             'appName' => $this->l10n->t('Places & Navigation'),
-            'appVersion' => Application::VERSION,
+            'appVersion' => $this->getDeployedVersion(),
             'uid' => $this->session->getUser()?->getUID() ?? '',
             'requiredCoreVersion' => $sRequiredCoreVersion,
             'requiredCoreApiVersion' => 1,

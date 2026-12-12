@@ -2,7 +2,7 @@
 
 # Data a sdílení
 
-Seznamy, vnořené seznamy, místa, oblíbené položky, pořadí a oprávnění ukládá Shared App Core v prostoru aplikace `hc_navigation`. Na tabulky Core se používá nastavený prefix databáze Nextcloudu. Navigace nevytváří vlastní databázové schéma aplikace.
+Seznamy, vnořené seznamy, místa, oblíbené položky, pořadí a oprávnění ukládá Shared App Core v prostoru aplikace `hc_navigation`. Na tabulky Core se používá nastavený prefix databáze Nextcloudu. Navigace má také vlastní nativně migrované tabulky GPS tras, živých poloh a soukromé historie. Viz [soukromá historie](LOCATION_HISTORY.md).
 
 Seznam patří vlastníkovi. Sdílení může cílit na uživatele nebo skupiny a povolit čtení nebo úpravy. Místo může zdědit přístup ze seznamu nebo mít vlastní sdílení. Vlastník spravuje přístup. Příjemce s právem čtení nemůže ukládat změny.
 

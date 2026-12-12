@@ -1,7 +1,72 @@
 <?php
+/* 2026-12-03 / 1.0.1: Vlastní admin endpoint About. Maďarská notace: h = DOM prvek, o = objekt, s = řetězec, b = bool, a = pole, fn = funkce. */
+
 return [
     'routes' => [
+        // 2026-12-08 / 1.5.2: rodinná historie, samostatné READ ACL.
+        // 2026-12-08 / 1.5.3: odvolání rodinné živé relace.
+        ['name'=>'family#revokeLive','url'=>'/api/family/live/revoke','verb'=>'POST'],
+        ['name'=>'family#shareHistory','url'=>'/api/family/history/share','verb'=>'POST'],
+        ['name'=>'family#revokeHistory','url'=>'/api/family/history/revoke','verb'=>'POST'],
+        ['name'=>'family#sharedHistory','url'=>'/api/family/history/points','verb'=>'GET'],
+        // 2026-12-08 / 1.5.1: dobrovolné potvrzení vztahu, bez GPS ACL.
+        ['name'=>'family#proposeRelation','url'=>'/api/family/relation/propose','verb'=>'POST'],
+        ['name'=>'family#acceptRelation','url'=>'/api/family/relation/accept','verb'=>'POST'],
+        ['name'=>'family#removeRelation','url'=>'/api/family/relation/remove','verb'=>'POST'],
+        // 2026-12-08 / 1.5.0: potvrzené členství bez GPS oprávnění.
+        ['name'=>'family#index','url'=>'/api/family','verb'=>'GET'],
+        ['name'=>'family#create','url'=>'/api/family/create','verb'=>'POST'],
+        ['name'=>'family#rename','url'=>'/api/family/rename','verb'=>'POST'],
+        ['name'=>'family#invite','url'=>'/api/family/invite','verb'=>'POST'],
+        // 2026-12-11 / 1.7.4: authenticated notification actions.
+        ['name'=>'family#resend','url'=>'/api/family/resend','verb'=>'POST'],
+        ['name'=>'family#acceptNotification','url'=>'/api/family/invitation/{id}/{token}/accept','verb'=>'POST'],
+        ['name'=>'family#declineNotification','url'=>'/api/family/invitation/{id}/{token}/decline','verb'=>'POST'],
+        ['name'=>'family#accept','url'=>'/api/family/accept','verb'=>'POST'],
+        ['name'=>'family#leave','url'=>'/api/family/leave','verb'=>'POST'],
+        ['name'=>'family#revoke','url'=>'/api/family/revoke','verb'=>'POST'],
+        ['name'=>'family#dissolve','url'=>'/api/family/dissolve','verb'=>'POST'],
+
+        // 2026-12-07 / 1.2.1: explicitní sdílení živé polohy.
+        ['name'=>'liveLocation#settings','url'=>'/api/live/settings','verb'=>'GET'],
+        ['name'=>'liveLocation#configure','url'=>'/api/live/settings','verb'=>'PUT'],
+        ['name'=>'liveLocation#startFamily','url'=>'/api/live/start-family','verb'=>'POST'],
+        ['name'=>'liveLocation#start','url'=>'/api/live/start','verb'=>'POST'],
+        ['name'=>'liveLocation#stop','url'=>'/api/live/stop','verb'=>'POST'],
+        ['name'=>'liveLocation#publish','url'=>'/api/live/position','verb'=>'PUT'],
+        // 2026-12-11 / 1.7.6: zdroje polohy jednoho účtu.
+        ['name'=>'liveLocation#registerDevice','url'=>'/api/live/devices/register','verb'=>'POST'],
+        ['name'=>'liveLocation#revokeDevice','url'=>'/api/live/devices/revoke','verb'=>'POST'],
+        ['name'=>'liveLocation#detachDevice','url'=>'/api/live/devices/detach','verb'=>'POST'],
+        ['name'=>'liveLocation#publishDevice','url'=>'/api/live/devices/position','verb'=>'PUT'],
+        ['name'=>'liveLocation#incoming','url'=>'/api/live/incoming','verb'=>'GET'],
+
+        // 2026-12-08 / 1.3.0: soukromý záznam a historie bez cizích owner ID.
+        ['name'=>'locationHistory#settings','url'=>'/api/history/settings','verb'=>'GET'],
+        ['name'=>'locationHistory#configure','url'=>'/api/history/settings','verb'=>'PUT'],
+        ['name'=>'locationHistory#start','url'=>'/api/history/start','verb'=>'POST'],
+        ['name'=>'locationHistory#stop','url'=>'/api/history/stop','verb'=>'POST'],
+        ['name'=>'locationHistory#publish','url'=>'/api/history/position','verb'=>'PUT'],
+        ['name'=>'locationHistory#history','url'=>'/api/history/points','verb'=>'GET'],
+        // 2026-12-08 / 1.4.0: explicitní časově omezené READ sdílení historie.
+        ['name'=>'locationHistory#sharing','url'=>'/api/history/sharing','verb'=>'GET'],
+        ['name'=>'locationHistory#share','url'=>'/api/history/sharing','verb'=>'POST'],
+        ['name'=>'locationHistory#revoke','url'=>'/api/history/revoke','verb'=>'POST'],
+        ['name'=>'locationHistory#incoming','url'=>'/api/history/incoming','verb'=>'GET'],
+        ['name'=>'locationHistory#sharedHistory','url'=>'/api/history/shared','verb'=>'GET'],
+        ['name'=>'locationHistory#clear','url'=>'/api/history/clear','verb'=>'POST'],
+
+        ['name'=>'track#index','url'=>'/api/tracks','verb'=>'GET'],
+        ['name'=>'track#create','url'=>'/api/tracks','verb'=>'POST'],
+        ['name'=>'track#export','url'=>'/api/tracks/export','verb'=>'POST'],
+        ['name'=>'track#file','url'=>'/api/tracks/{id}/file','verb'=>'GET'],
+        ['name'=>'track#rename','url'=>'/api/tracks/{id}','verb'=>'PUT'],
+        ['name'=>'track#remove','url'=>'/api/tracks/{id}','verb'=>'DELETE'],
+        ['name'=>'track#shares','url'=>'/api/tracks/{id}/shares','verb'=>'GET'],
+        ['name'=>'track#share','url'=>'/api/tracks/{id}/shares','verb'=>'PUT'],
+
         ['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
+        ['name'=>'aboutPreference#save','url'=>'/api/about/visibility','verb'=>'PUT'],
         ['name' => 'geocoding#search', 'url' => '/api/geocoding/search', 'verb' => 'GET'],
         ['name' => 'picker#search', 'url' => '/api/picker', 'verb' => 'GET'],
         ['name' => 'settings#get', 'url' => '/api/settings', 'verb' => 'GET'],

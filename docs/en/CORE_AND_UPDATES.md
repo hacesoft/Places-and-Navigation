@@ -2,7 +2,7 @@
 
 # Core and version checks
 
-**[Shared App Core 0.18.8 or newer](https://github.com/hacesoft/core) is required.** The manifest `appinfo/hc_shared_app_core.json` declares this dependency. Install Core first. A missing or incompatible Core is reported at startup; updating this application does not update Core automatically.
+**[Shared App Core 0.31.4 or newer](https://github.com/hacesoft/core) is required.** The manifest `appinfo/hc_shared_app_core.json` declares this dependency. Install Core first. A missing or incompatible Core is reported at startup; updating this application does not update Core automatically.
 
 The About view checks this application and Core separately through Core's server API. This application uses `hacesoft/Places-and-Navigation`; Core uses `hacesoft/core`. The installed version is compared with the repository version. Equal means current; a lower local version means an update is available; a higher local version means the installed build is ahead of GitHub.
 

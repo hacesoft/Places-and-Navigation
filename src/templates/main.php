@@ -1,4 +1,6 @@
 <?php
+/* 2026-12-03 / 1.0.1: Stálé názvy zdrojů a aktuální závislost Core. Maďarská notace: h = DOM prvek, o = objekt, s = řetězec, b = bool, a = pole, fn = funkce. */
+
 
 declare(strict_types=1);
 
@@ -6,10 +8,19 @@ use OCP\Util;
 
 // Nextcloud zajistí deterministické pořadí bez dynamického Guardu.
 Util::addStyle('hc_shared_app_core', 'workspace');
-Util::addStyle('hc_navigation', 'style-1.0.0');
+Util::addStyle('hc_navigation', 'style');
 Util::addScript('hc_shared_app_core', 'hc_shared_app_core');
 Util::addScript('hc_navigation', 'core-lists-adapter');
-Util::addScript('hc_navigation', 'app-1.0.0');
+// 2026-12-06 / 1.1.0: panel GPX před hlavním skriptem.
+Util::addScript('hc_navigation', 'tracks');
+// 2026-12-07 / 1.2.1: živá poloha před hlavním skriptem.
+Util::addScript('hc_navigation', 'live-sampling');
+Util::addScript('hc_navigation', 'live-location');
+// 2026-12-08 / 1.3.0: samostatný modul soukromé historie.
+Util::addScript('hc_navigation', 'location-history');
+// 2026-12-08 / 1.5.0: rodinné členství před hlavním skriptem.
+Util::addScript('hc_navigation', 'family');
+Util::addScript('hc_navigation', 'app');
 ?>
 <div
     id="hc-navigation-app"

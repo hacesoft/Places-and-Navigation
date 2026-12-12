@@ -1,3 +1,4 @@
+/* 2026-12-06 / 1.1.18: kontrola aktuálního oprávnění cílového seznamu před zápisem. Předpony nových proměnných: s text, o objekt, a pole, b bool. */
 (function () {
   'use strict';
   const NS = 'hc_navigation';
@@ -34,6 +35,13 @@
       const mine = lists.filter(list => list.owner === getUserId());
       return mine.find(list => ['No list', 'Bez seznamu'].includes(list.title))
         || await core.lists.create(NS, 'No list', mine.length, null, '📌');
+    }
+    /** Ověří aktuální právo zápisu do cíle přes Core, bez změny dat. Vstup ID, výstup seznam; při nedostupnosti/READ vyhodí chybu. */
+    async function requireWritableTarget(sListId) {
+      const aLists = await core.lists.list(NS);
+      const oTarget = aLists.find(oList => String(oList.id) === String(sListId));
+      if (!oTarget || !['owner', 'edit'].includes(oTarget.permission)) throw new Error(tr('Access denied.'));
+      return oTarget;
     }
     function placeById(id) {
       const place = getState().places.find(item => String(item.id) === id);
@@ -96,6 +104,7 @@
       if (parts[1] === 'places') {
         if (parts.length === 2 && method === 'POST') {
           const listId = value.listId || (await defaultList()).id;
+          await requireWritableTarget(listId);
           const place = await core.lists.addPlace(NS, listId, toCorePlace(value));
           return { ok: true, id: place.id };
         }
@@ -105,6 +114,7 @@
           let listId = listIdFor(old);
           const targetId = value.listId || (old._shared ? listId : (await defaultList()).id);
           if (listId !== targetId) {
+            await requireWritableTarget(targetId);
             await core.lists.movePlace(NS, listId, id, targetId);
             listId = targetId;
           }

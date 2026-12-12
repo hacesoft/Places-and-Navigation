@@ -2,7 +2,7 @@
 
 # Core a kontrola verzí
 
-**[Shared App Core 0.18.8 nebo novější](https://github.com/hacesoft/core) je povinný.** Závislost určuje manifest `appinfo/hc_shared_app_core.json`. Nejprve nainstalujte Core. Chybějící nebo nekompatibilní Core se oznámí při spuštění; aktualizace aplikace Core automaticky neaktualizuje.
+**[Shared App Core 0.31.4 nebo novější](https://github.com/hacesoft/core) je povinný.** Závislost určuje manifest `appinfo/hc_shared_app_core.json`. Nejprve nainstalujte Core. Chybějící nebo nekompatibilní Core se oznámí při spuštění; aktualizace aplikace Core automaticky neaktualizuje.
 
 V části O aplikaci se přes serverové API Core ověřuje aplikace i Core samostatně. Aplikace používá repozitář `hacesoft/Places-and-Navigation`, Core používá `hacesoft/core`. Stejná verze znamená aktuální instalaci, nižší místní verze dostupnou aktualizaci a vyšší místní verze instalaci novější než GitHub.
 

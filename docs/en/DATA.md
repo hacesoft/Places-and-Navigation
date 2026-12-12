@@ -2,7 +2,7 @@
 
 # Data and sharing
 
-Lists, nested lists, places, favorites, ordering and access permissions are stored by Shared App Core in the `hc_navigation` application namespace. Nextcloud applies its configured database prefix to Core tables. Navigation does not create its own application-specific database schema.
+Lists, nested lists, places, favorites, ordering and access permissions are stored by Shared App Core in the `hc_navigation` application namespace. Nextcloud applies its configured database prefix to Core tables. Navigation also has independent native tables for GPS tracks, live location and private location history. See [private history](LOCATION_HISTORY.md).
 
 A list belongs to its owner. Sharing can target users or groups and grant read or edit access. A place may inherit list access or have an individual share. The owner can manage access. Read-only recipients cannot save edits.
 
