@@ -1,3 +1,12 @@
+/* 2026-12-15 / 1.8.10: předvolba zobrazení fotografií po otevření. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-15 / 1.8.9: volitelný zoom, časové meze médií a práce s cache. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-15 / 1.8.8: digitální přiblížení a měřítko. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-15 / 1.8.7: galerie viditelné oblasti. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-15 / 1.8.6: přiblížení skupin a rezerva výřezu. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-14 / 1.8.4: záložky, výběr více složek a živý stav. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-14 / 1.8.3: karty, volba složky a Dashboard. Předpony s text, n číslo, a pole, o objekt, h prvek, b logická hodnota, fn funkce. */
+/* 2026-12-14 / 1.8.1: filtrace a zobrazení fotografií a videí. Předpony s text, n číslo, a pole, o objekt, h prvek, b logická hodnota, fn funkce. */
+/* 2026-12-14 / 1.8.0: samostatná vrstva fotografií a její index. Předpony s text, n číslo, a pole, o objekt, h prvek či stream, b logická hodnota, fn funkce, m smíšený typ. */
 /* 2026-12-11 / 1.7.6: poloha účtu z nejlepšího autorizovaného zdroje, vlastní zařízení v nastavení. */
 /* 2026-12-10 / 1.7.3: trvalý dialog nastavení a správa skupin pouze v jeho kategorii. */
 /* 2026-12-10 / 1.7.1: nastavení polohy, kompaktní přepínač a nástroje skupin. */
@@ -68,6 +77,10 @@ function mountApplicationShell(){
       <summary><span aria-hidden="true">🛣</span><span>${esc(tr('GPS tracks'))}</span></summary>
       <section id="hc-navigation-tracks" class="hc-navigation-module-content"></section>
      </details>
+     <details id="hc-navigation-module-photos" class="hc-navigation-module" name="hc-navigation-main-section">
+      <summary><span aria-hidden="true">📷</span><span>${esc(tr('Photos and videos'))}</span></summary>
+      <section id="hc-navigation-photos" class="hc-navigation-module-content"></section>
+     </details>
      <details id="hc-navigation-module-people" class="hc-navigation-module" name="hc-navigation-main-section">
       <summary><span aria-hidden="true">👥</span><span>${esc(tr('People and location'))}</span></summary>
       <div class="hc-navigation-module-content hc-navigation-people-content">
@@ -104,17 +117,25 @@ mountApplicationShell();
 const notifyError=message=>core.notifications.error(String(message),{dedupeKey:'hc_navigation:error',cooldownMs:1500}),notifyWarning=message=>core.notifications.warning(String(message),{dedupeKey:'hc_navigation:warning',cooldownMs:1500}),notifySuccess=message=>core.notifications.success(String(message),{dedupeKey:'hc_navigation:success',cooldownMs:1500}),log=core.logger;
 const domainAdapter=window.HcNavigationListsAdapter(core,()=>state,()=>String(app.dataset.userId||''));
 const api=async(path,options={})=>{if(/^\/api\/(?:bootstrap|lists(?:\/|$)|places(?:\/|$)|shares(?:\/|$)|order(?:\/|$))/.test(path))return domainAdapter.handle(path,options);const r=await fetch(OC.generateUrl('/apps/'+APP+path),{cache:'no-store',...options,headers:{requesttoken:OC.requestToken,'Content-Type':'application/json',...(options.headers||{})}});const text=await r.text();let d={};try{d=text?JSON.parse(text):{}}catch(_){d={}}if(!r.ok){const oError=new Error(d.error||r.statusText);oError.status=r.status;throw oError;}return d};
+const nNativeZoom=19,nDisplayZoom=22;
+
+//** -------------------------------------------------------------------
+/** Bez vstupu vrátí nejvyšší povolenou úroveň podle předvolby účtu. Stav mapy nemění. */
+function zoomLimit() {
+    return state.settings.digitalZoom===false?nNativeZoom:nDisplayZoom;
+}
+
 const layers={
- osm:{provider:'osm',mapset:'basic',attr:'© OpenStreetMap contributors',max:19,requiresMapy:false},
- cyclosm:{provider:'mapy',mapset:'outdoor',attr:'© Seznam.cz, a.s. and other copyright holders',max:19,requiresMapy:true},
- topo:{provider:'mapy',mapset:'outdoor',attr:'© Seznam.cz, a.s. and other copyright holders',max:19,requiresMapy:true},
- satelliteLabels:{provider:'mapy',mapset:'aerial',overlayMapset:'names-overlay',attr:'© Seznam.cz, a.s. and other copyright holders',max:19,requiresMapy:true},
- satellite:{provider:'mapy',mapset:'aerial',attr:'© Seznam.cz, a.s. and other copyright holders',max:19,requiresMapy:true}
+ osm:{provider:'osm',mapset:'basic',attr:'© OpenStreetMap contributors',requiresMapy:false},
+ cyclosm:{provider:'mapy',mapset:'outdoor',attr:'© Seznam.cz, a.s. and other copyright holders',requiresMapy:true},
+ topo:{provider:'mapy',mapset:'outdoor',attr:'© Seznam.cz, a.s. and other copyright holders',requiresMapy:true},
+ satelliteLabels:{provider:'mapy',mapset:'aerial',overlayMapset:'names-overlay',attr:'© Seznam.cz, a.s. and other copyright holders',requiresMapy:true},
+ satellite:{provider:'mapy',mapset:'aerial',attr:'© Seznam.cz, a.s. and other copyright holders',requiresMapy:true}
 };
 /** @type {any} */
 let state={lists:[],places:[],uid:'',layer:'osm',zoom:14,lat:49.1951,lon:16.6068,filter:'all',selectedList:null,expandedLists:new Set(),editingNamePlaceId:null,editingListId:null,userPos:null,searchResult:null,pinPoint:null,pinMode:false,relocatingPlace:null,settings:{navigationProvider:'ask',defaultTravelMode:'walking',directNavigation:false,customNavigationUrl:'',overlayOpacity:88,lastLatitude:null,lastLongitude:null,lastAccuracy:null,lastLocatedAt:null}};
 const tiles=$('hc-navigation-tiles'),markers=$('hc-navigation-markers'),map=$('hc-navigation-map');
-let oTracksPanel=null,oLivePanel=null,oHistoryPanel=null,oFamilyPanel=null;
+let oPhotoPanel=null,oTracksPanel=null,oLivePanel=null,oHistoryPanel=null,oFamilyPanel=null;
 const sidebar=$('hc-navigation-sidebar'),sidebarBackdrop=$('hc-navigation-sidebar-backdrop');
 let mapyAvailable=false,activeDialog=null,oSettingsDialog=null,activePicker=null,activeAbout=null,activePlaceMenu=null,layoutController=null,settingsFormController=null,mapController=null,locationWatchId=null,lastLocationSyncAt=0,followUserLocation=false,activeOrderDrag=null,preferenceSaveTimer=null;
 let mapProviders=[],mapDiagnostics=null,mapDiagnosticsError='';
@@ -135,11 +156,11 @@ function fnWriteExpanded(sPart,aIds,nMax){
 /** Obnoví rozbalení seznamů před prvním vykreslením a sleduje skutečný stav šesti panelů včetně automatického zavírání akordeonu. */
 function fnMountExpandedSidebar(){
  const aSections=[...sidebar.querySelectorAll('details.hc-navigation-module[id]')];
- const aSaved=fnReadExpanded('sections',6),aLists=fnReadExpanded('lists',4096);
+ const aSaved=fnReadExpanded('sections',7),aLists=fnReadExpanded('lists',4096);
  if(aLists!==null)state.expandedLists=new Set(aLists);
  if(aSaved!==null){for(const hSection of aSections)hSection.open=false;for(const hSection of aSections)if(aSaved.includes(hSection.id))hSection.open=true;}
  /** Uloží výsledný stav po změně atributů open; zahrnuje i programové otevření panelu. */
- function fnSave(){fnWriteExpanded('sections',aSections.filter(hSection=>hSection.open).map(hSection=>hSection.id),6);}
+ function fnSave(){fnWriteExpanded('sections',aSections.filter(hSection=>hSection.open).map(hSection=>hSection.id),7);}
  const oObserver=new MutationObserver(fnSave);
  for(const hSection of aSections)oObserver.observe(hSection,{attributes:true,attributeFilter:['open']});
  lifecycleCleanups.push(()=>{if(oObserver.takeRecords().length)fnSave();oObserver.disconnect();});
@@ -219,28 +240,176 @@ const oTileLoader=core.maps.createTileLoader();
 const oTileEntries=new Map();
 function disposeTile(oEntry){oEntry.controller.abort();oEntry.image.remove();if(oEntry.objectUrl)URL.revokeObjectURL(oEntry.objectUrl)}
 function tileStatus(){const aEntries=[...oTileEntries.values()];const nPending=aEntries.filter(e=>e.status==='loading'||e.status==='waiting').length;const nErrors=aEntries.filter(e=>e.status==='error').length;$('hc-navigation-map-status').textContent=nPending?tr('Loading map ({count})…',{count:nPending}):nErrors?tr('Some tiles could not be loaded. Click here to retry.'):tr('Map ready')}
-function startTile(oEntry){oEntry.status='loading';oEntry.image.style.visibility='hidden';tileStatus();oTileLoader.load(oEntry.url,{signal:oEntry.controller.signal,onWait:nSeconds=>{if(oEntry.controller.signal.aborted)return;oEntry.status='waiting';$('hc-navigation-map-status').textContent=tr('Waiting for map service; retry in {seconds} s…',{seconds:nSeconds})}}).then(oBlob=>{if(oEntry.controller.signal.aborted)return;oEntry.objectUrl=URL.createObjectURL(oBlob);oEntry.image.onload=()=>{if(oEntry.controller.signal.aborted)return;oEntry.status='ready';oEntry.image.style.visibility='visible';tileStatus()};oEntry.image.onerror=()=>{oEntry.status='error';tileStatus()};oEntry.image.src=oEntry.objectUrl}).catch(oError=>{if(oEntry.controller.signal.aborted)return;oEntry.status='error';tileStatus()})}
+
+const oRecentTiles=new Map();
+let nTileBytes=0;
+
+//** -------------------------------------------------------------------
+/** Pro adresu a úspěšně dekódovanou dlaždici aktualizuje krátkou paměťovou cache.
+ * Uvolní nejstarší položky při překročení 96 souborů nebo 12 MiB. Nic nevrací.
+ */
+function rememberTile(sUrl,oBlob) {
+    if(oRecentTiles.has(sUrl)||oBlob.size>12582912) return;
+    oRecentTiles.set(sUrl,{oBlob,nUntil:performance.now()+60000});
+    nTileBytes+=oBlob.size;
+    while(oRecentTiles.size>96||nTileBytes>12582912) {
+        const sFirst=oRecentTiles.keys().next().value;
+        nTileBytes-=oRecentTiles.get(sFirst).oBlob.size;
+        oRecentTiles.delete(sFirst);
+    }
+}
+
+//** -------------------------------------------------------------------
+/** Z položky mapy načte obrázek z paměti nebo přes Core. Při zrušení ukončí zpracování.
+ * Aktualizuje stav načítání a viditelnost. Vrací Promise<void>.
+ */
+async function startTile(oEntry) {
+    const oSignal=oEntry.controller.signal;
+    oEntry.status='loading';
+    oEntry.image.style.visibility='hidden';
+    tileStatus();
+    const oHit=oRecentTiles.get(oEntry.url);
+    if(oHit) {
+        oRecentTiles.delete(oEntry.url);
+        nTileBytes-=oHit.oBlob.size;
+        if(oHit.nUntil>performance.now()) {
+            oRecentTiles.set(oEntry.url,oHit);
+            nTileBytes+=oHit.oBlob.size;
+        }
+    }
+    try {
+        const oBlob=oRecentTiles.get(oEntry.url)?.oBlob||await oTileLoader.load(oEntry.url,{
+            signal:oSignal,
+            onWait:nSeconds=>{
+                if(oSignal.aborted) return;
+                oEntry.status='waiting';
+                $('hc-navigation-map-status').textContent=tr('Waiting for map service; retry in {seconds} s…',{seconds:nSeconds});
+            }
+        });
+        if(oSignal.aborted) return;
+        oEntry.objectUrl=URL.createObjectURL(oBlob);
+        oEntry.image.onload=()=>{
+            if(oSignal.aborted) return;
+            rememberTile(oEntry.url,oBlob);
+            oEntry.status='ready';
+            oEntry.image.style.visibility='visible';
+            tileStatus();
+        };
+        oEntry.image.onerror=()=>{
+            if(oSignal.aborted) return;
+            oEntry.status='error';
+            tileStatus();
+        };
+        oEntry.image.src=oEntry.objectUrl;
+    } catch(oError) {
+        if(oSignal.aborted) return;
+        oEntry.status='error';
+        tileStatus();
+    }
+}
+
+
 fnListen($('hc-navigation-map-status'),'click',()=>{for(const oEntry of oTileEntries.values())if(oEntry.status==='error'){if(oEntry.objectUrl)URL.revokeObjectURL(oEntry.objectUrl);oEntry.objectUrl=null;startTile(oEntry)}});
 fnListen($('hc-navigation-map-status'),'keydown',oEvent=>{if(oEvent.key==='Enter'||oEvent.key===' '){oEvent.preventDefault();$('hc-navigation-map-status').click()}});
-lifecycleCleanups.push(()=>{for(const oEntry of oTileEntries.values())disposeTile(oEntry);oTileEntries.clear();oTileLoader.destroy()});
+lifecycleCleanups.push(()=>{for(const oEntry of oTileEntries.values())disposeTile(oEntry);oTileEntries.clear();oRecentTiles.clear();nTileBytes=0;oTileLoader.destroy()});
+
+const hScale=document.createElement('div');
+hScale.className='hc-navigation-scale';
+map.append(hScale);
+
+//** -------------------------------------------------------------------
+/** Ze středu mapy a aktuálního přiblížení odvodí délku stupnice ve Web Mercatoru.
+ * Vykreslí zaokrouhlenou vzdálenost v metrech nebo kilometrech. Nic nevrací.
+ */
+function renderScale() {
+    const nLatitude=Math.max(-85.05112878,Math.min(85.05112878,state.lat));
+    const nResolution=2*Math.PI*6378137*Math.cos(nLatitude*Math.PI/180)/(256*2**state.zoom);
+    const nSpan=nResolution*Math.min(100,Math.max(40,map.clientWidth/4));
+    const nUnit=10**Math.floor(Math.log10(nSpan));
+    const nMeters=nUnit*(nSpan>=5*nUnit?5:nSpan>=2*nUnit?2:1);
+    const sLabel=nMeters>=1000?(nMeters/1000)+' km':nMeters+' m';
+    hScale.style.width=(nMeters/nResolution)+'px';
+    hScale.dataset.zoom=String(state.zoom);
+    if(hScale.textContent!==sLabel) hScale.textContent=sLabel;
+}
+
+//** -------------------------------------------------------------------
+/** Pro podklad a rozměry mapy vrátí viditelné dlaždice včetně případné vrstvy názvů.
+ * Na úrovních 20–22 sdílejí podklady adresy úrovně 19. Výpočet nemění stav mapy.
+ */
+function visibleTiles(oLayer,nWidth,nHeight) {
+    const aTiles=[];
+    if(!providerSupportsLayer(oLayer)||nWidth<=0||nHeight<=0) return aTiles;
+    const nZoom=Math.min(state.zoom,nNativeZoom);
+    const nCount=2**nZoom;
+    const nSize=256*2**(state.zoom-nZoom);
+    const nLeft=lng2x(state.lon,nZoom)*nSize-nWidth/2;
+    const nTop=lat2y(state.lat,nZoom)*nSize-nHeight/2;
+    const nEndX=Math.ceil((nLeft+nWidth)/nSize);
+    const nEndY=Math.min(nCount,Math.ceil((nTop+nHeight)/nSize));
+    const aSets=[oLayer.mapset];
+    if(oLayer.overlayMapset) aSets.push(oLayer.overlayMapset);
+    for(const sSet of aSets) {
+        const sTemplate=tileTemplateFor({...oLayer,mapset:sSet});
+        for(let nX=Math.floor(nLeft/nSize);nX<nEndX;nX++) {
+            for(let nY=Math.max(0,Math.floor(nTop/nSize));nY<nEndY;nY++) {
+                const nOffsetX=nX*nSize-nLeft,nOffsetY=nY*nSize-nTop;
+                aTiles.push({
+                    key:[oLayer.provider,sSet,nZoom,nX,nY].join('/'),
+                    url:fillTileTemplate(sTemplate,nZoom,((nX%nCount)+nCount)%nCount,nY),
+                    left:nOffsetX,top:nOffsetY,size:nSize,overlay:sSet===oLayer.overlayMapset,
+                    distance:Math.hypot(nOffsetX+(nSize-nWidth)/2,nOffsetY+(nSize-nHeight)/2)
+                });
+            }
+        }
+    }
+    return aTiles.sort((oA,oB)=>oA.distance-oB.distance);
+}
+
+//** -------------------------------------------------------------------
+/** Z popisu dlaždice vytvoří nebo znovu použije obrazový prvek a nastaví jeho velikost i polohu.
+ * Nové zdroje předá načítači Core. Již načtené dlaždice ponechá v paměti. Nic nevrací.
+ */
+function placeTile(oWanted) {
+    let oEntry=oTileEntries.get(oWanted.key);
+    if(!oEntry) {
+        const hImage=document.createElement('img');
+        hImage.draggable=false;
+        hImage.alt='';
+        hImage.classList.toggle('hc-navigation-tile-overlay',oWanted.overlay);
+        oEntry={image:hImage,url:oWanted.url,controller:new AbortController(),objectUrl:null,status:'loading'};
+        oTileEntries.set(oWanted.key,oEntry);
+        tiles.append(hImage);
+        startTile(oEntry);
+    }
+    const oStyle=oEntry.image.style;
+    oStyle.left=oWanted.left+'px';
+    oStyle.top=oWanted.top+'px';
+    oStyle.width=oStyle.height=oWanted.size+'px';
+}
+
+//** -------------------------------------------------------------------
+/** Podle aktuálního stavu obnoví mapu, měřítko, značky, trasy a média.
+ * Uvolní nepotřebné dlaždice a aktualizuje stav načítání. Nic nevrací.
+ */
 function renderMap(){
- if(!map)return;
- const w=map.clientWidth,h=map.clientHeight,z=state.zoom,n=Math.pow(2,z),px=lng2x(state.lon,z)*256,py=lat2y(state.lat,z)*256,L=layers[state.layer]||layers.osm;
- const aWanted=[];
- if(providerSupportsLayer(L)){
-  const aMapsets=[{mapset:L.mapset,overlay:false},...(L.overlayMapset?[{mapset:L.overlayMapset,overlay:true}]:[])];
-  for(const oMapset of aMapsets){const oTileLayer={...L,mapset:oMapset.mapset},sTemplate=tileTemplateFor(oTileLayer);for(let tx=Math.floor((px-w/2)/256);tx<=Math.floor((px+w/2-1)/256);tx++)for(let ty=Math.floor((py-h/2)/256);ty<=Math.floor((py+h/2-1)/256);ty++){
-   if(ty<0||ty>=n)continue;
-   aWanted.push({key:L.provider+'/'+oMapset.mapset+'/'+z+'/'+tx+'/'+ty,url:fillTileTemplate(sTemplate,z,((tx%n)+n)%n,ty),left:tx*256-(px-w/2),top:ty*256-(py-h/2),overlay:oMapset.overlay});
-  }}
- }
- const oWantedKeys=new Set(aWanted.map(e=>e.key));
- for(const [sKey,oEntry] of oTileEntries)if(!oWantedKeys.has(sKey)){disposeTile(oEntry);oTileEntries.delete(sKey)}
- // Closest visible tiles first; retain DOM and in-flight loads on ordinary redraws.
- aWanted.sort((a,b)=>Math.hypot(a.left+128-w/2,a.top+128-h/2)-Math.hypot(b.left+128-w/2,b.top+128-h/2));
- for(const oWanted of aWanted){let oEntry=oTileEntries.get(oWanted.key);if(!oEntry){const oImage=document.createElement('img');oImage.draggable=false;oImage.alt='';oImage.classList.toggle('hc-navigation-tile-overlay',oWanted.overlay);oEntry={image:oImage,url:oWanted.url,controller:new AbortController(),objectUrl:null,status:'loading'};oTileEntries.set(oWanted.key,oEntry);tiles.append(oImage);startTile(oEntry)}oEntry.image.style.left=oWanted.left+'px';oEntry.image.style.top=oWanted.top+'px'}
- $('hc-navigation-attribution').textContent=L.attr;renderMarkers();oTracksPanel?.render(state.zoom);tileStatus();
- if(!providerSupportsLayer(L))$('hc-navigation-map-status').textContent=tr('The selected map provider is not available in Shared App Core.');
+    if(!map) return;
+    const oLayer=layers[state.layer]||layers.osm;
+    const aWanted=visibleTiles(oLayer,map.clientWidth,map.clientHeight);
+    const oWantedKeys=new Set(aWanted.map(oItem=>oItem.key));
+    for(const [sKey,oEntry] of oTileEntries) {
+        if(oWantedKeys.has(sKey)) continue;
+        disposeTile(oEntry);
+        oTileEntries.delete(sKey);
+    }
+    for(const oWanted of aWanted) placeTile(oWanted);
+    $('hc-navigation-attribution').textContent=oLayer.attr;
+    renderScale();
+    renderMarkers();
+    oTracksPanel?.render(state.zoom);
+    oPhotoPanel?.render();
+    tileStatus();
+    if(!providerSupportsLayer(oLayer)) $('hc-navigation-map-status').textContent=tr('The selected map provider is not available in Shared App Core.');
 }
 
 function markerPos(lat,lon){const w=map.clientWidth,h=map.clientHeight,z=state.zoom,cx=lng2x(state.lon,z)*256,cy=lat2y(state.lat,z)*256;return{x:lng2x(lon,z)*256-(cx-w/2),y:lat2y(lat,z)*256-(cy-h/2)}}
@@ -422,13 +591,13 @@ function stopLocationTracking(){if(locationWatchId!==null&&navigator.geolocation
 function startLocationTracking(center=false,automatic=true){if(!navigator.geolocation){if(!automatic)notifyWarning(tr('The browser does not support GPS.'));return}if(center)followUserLocation=true;if(locationWatchId!==null){if(center&&state.userPos){state.lat=state.userPos.lat;state.lon=state.userPos.lon;state.zoom=Math.max(state.zoom,16);renderMap()}return}setLocationStatus(tr('Getting location…'));locationWatchId=navigator.geolocation.watchPosition(applyTrackedPosition,err=>{if(oLivePanel?.ownPosition())return;setLocationStatus(tr('GPS is not available'));if(!automatic)notifyError(tr('Could not get the location: {error}',{error:err.message}))},{enableHighAccuracy:isDrawerLayout(),timeout:20000,maximumAge:isDrawerLayout()?5000:60000})}
 async function locate(automatic=false){followUserLocation=true;const oPosition=await oLivePanel?.refreshOwn();if(oPosition){applyAccountPosition(oPosition);return;}startLocationTracking(true,automatic)}
 $('hc-navigation-locate').onclick=locate;$('hc-navigation-locate-map').onclick=locate;$('hc-navigation-drop-pin').onclick=()=>{if(state.relocatingPlace)cancelRelocatePlace();else setPinMode(!state.pinMode)};
-function zoomAtMapPoint(nClientX,nClientY,nRequestedZoom){const oRect=map.getBoundingClientRect(),nOldZoom=state.zoom,nNewZoom=Math.max(2,Math.min(layers[state.layer].max,Math.round(nRequestedZoom)));if(nNewZoom===nOldZoom)return;const nOffsetX=nClientX-oRect.left-oRect.width/2,nOffsetY=nClientY-oRect.top-oRect.height/2,nWorldX=lng2x(state.lon,nOldZoom)*256+nOffsetX,nWorldY=lat2y(state.lat,nOldZoom)*256+nOffsetY,nScale=Math.pow(2,nNewZoom-nOldZoom);state.lon=x2lng((nWorldX*nScale-nOffsetX)/256,nNewZoom);state.lat=y2lat((nWorldY*nScale-nOffsetY)/256,nNewZoom);state.zoom=nNewZoom;renderMap();mapController?.refresh('zoomEnd')}
+function zoomAtMapPoint(nClientX,nClientY,nRequestedZoom){const oRect=map.getBoundingClientRect(),nOldZoom=state.zoom,nNewZoom=Math.max(2,Math.min(zoomLimit(),Math.round(nRequestedZoom)));if(nNewZoom===nOldZoom)return;const nOffsetX=nClientX-oRect.left-oRect.width/2,nOffsetY=nClientY-oRect.top-oRect.height/2,nWorldX=lng2x(state.lon,nOldZoom)*256+nOffsetX,nWorldY=lat2y(state.lat,nOldZoom)*256+nOffsetY,nScale=Math.pow(2,nNewZoom-nOldZoom);state.lon=x2lng((nWorldX*nScale-nOffsetX)/256,nNewZoom);state.lat=y2lat((nWorldY*nScale-nOffsetY)/256,nNewZoom);state.zoom=nNewZoom;renderMap();mapController?.refresh('zoomEnd')}
 const activePointers=new Map();let dragStart=null,pinchStart=null,relocateDrag=null,wheelDelta=0,mapPointerOrigin=null,bSuppressMapClick=false;
 function pointerMidpoint(){const a=[...activePointers.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}
 function pointerDistance(){const a=[...activePointers.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
 /** Zahájí posun nebo pinch mapy; vstup PointerEvent, mění stav ukazatelů a potlačuje klik po gestu. */
 const fnMapPointerDown=oEvent=>{const hRelocateMarker=(/** @type {any} */(oEvent.target)).closest('[data-relocate-marker]');if(hRelocateMarker&&state.relocatingPlace){oEvent.preventDefault();relocateDrag=oEvent.pointerId;bSuppressMapClick=true;map.setPointerCapture?.(oEvent.pointerId);return}if((/** @type {any} */(oEvent.target)).closest('button'))return;followUserLocation=false;mapPointerOrigin={x:oEvent.clientX,y:oEvent.clientY};bSuppressMapClick=false;activePointers.set(oEvent.pointerId,{x:oEvent.clientX,y:oEvent.clientY});map.setPointerCapture?.(oEvent.pointerId);if(activePointers.size===1){dragStart={x:oEvent.clientX,y:oEvent.clientY,lat:state.lat,lon:state.lon,zoom:state.zoom};pinchStart=null}else if(activePointers.size===2){bSuppressMapClick=true;const oMid=pointerMidpoint();pinchStart={distance:Math.max(1,pointerDistance()),zoom:state.zoom,midX:oMid.x,midY:oMid.y};dragStart=null}};
-const fnMapPointerMove=e=>{if(relocateDrag===e.pointerId&&state.relocatingPlace){state.pinPoint=mapClientPointToCoordinates(e.clientX,e.clientY);renderMarkers();return}if(!activePointers.has(e.pointerId))return;if(mapPointerOrigin&&Math.hypot(e.clientX-mapPointerOrigin.x,e.clientY-mapPointerOrigin.y)>6)bSuppressMapClick=true;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size>=2&&pinchStart){const oMid=pointerMidpoint(),nTargetZoom=Math.max(2,Math.min(layers[state.layer].max,Math.round(pinchStart.zoom+Math.log2(pointerDistance()/pinchStart.distance))));if(nTargetZoom!==state.zoom)zoomAtMapPoint(oMid.x,oMid.y,nTargetZoom);const z=state.zoom,nCx=lng2x(state.lon,z)*256-(oMid.x-pinchStart.midX),nCy=lat2y(state.lat,z)*256-(oMid.y-pinchStart.midY);state.lon=x2lng(nCx/256,z);state.lat=y2lat(nCy/256,z);pinchStart.midX=oMid.x;pinchStart.midY=oMid.y;renderMap();return}if(activePointers.size===1&&dragStart){const z=dragStart.zoom,nCx=lng2x(dragStart.lon,z)*256-(e.clientX-dragStart.x),nCy=lat2y(dragStart.lat,z)*256-(e.clientY-dragStart.y);state.lon=x2lng(nCx/256,z);state.lat=y2lat(nCy/256,z);renderMap()}};
+const fnMapPointerMove=e=>{if(relocateDrag===e.pointerId&&state.relocatingPlace){state.pinPoint=mapClientPointToCoordinates(e.clientX,e.clientY);renderMarkers();return}if(!activePointers.has(e.pointerId))return;if(mapPointerOrigin&&Math.hypot(e.clientX-mapPointerOrigin.x,e.clientY-mapPointerOrigin.y)>6)bSuppressMapClick=true;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size>=2&&pinchStart){const oMid=pointerMidpoint(),nTargetZoom=Math.max(2,Math.min(zoomLimit(),Math.round(pinchStart.zoom+Math.log2(pointerDistance()/pinchStart.distance))));if(nTargetZoom!==state.zoom)zoomAtMapPoint(oMid.x,oMid.y,nTargetZoom);const z=state.zoom,nCx=lng2x(state.lon,z)*256-(oMid.x-pinchStart.midX),nCy=lat2y(state.lat,z)*256-(oMid.y-pinchStart.midY);state.lon=x2lng(nCx/256,z);state.lat=y2lat(nCy/256,z);pinchStart.midX=oMid.x;pinchStart.midY=oMid.y;renderMap();return}if(activePointers.size===1&&dragStart){const z=dragStart.zoom,nCx=lng2x(dragStart.lon,z)*256-(e.clientX-dragStart.x),nCy=lat2y(dragStart.lat,z)*256-(e.clientY-dragStart.y);state.lon=x2lng(nCx/256,z);state.lat=y2lat(nCy/256,z);renderMap()}};
 const finishMapPointer=e=>{if(relocateDrag===e.pointerId){relocateDrag=null;if(state.pinPoint){state.lat=+state.pinPoint.latitude;state.lon=+state.pinPoint.longitude;renderMap()}if(map.hasPointerCapture?.(e.pointerId))map.releasePointerCapture?.(e.pointerId);return}activePointers.delete(e.pointerId);if(map.hasPointerCapture?.(e.pointerId))map.releasePointerCapture?.(e.pointerId);if(activePointers.size===1){const oPoint=[...activePointers.values()][0];dragStart={x:oPoint.x,y:oPoint.y,lat:state.lat,lon:state.lon,zoom:state.zoom};pinchStart=null}else if(activePointers.size===0){dragStart=null;pinchStart=null;mapController?.refresh('moveEnd')}};
 /** Klik do mapy: pin a relokace mají přednost; jinak vybere viditelnou GPS čáru. Vstup MouseEvent, bez návratu. */
 const fnMapClick=oEvent=>{if(bSuppressMapClick||oEvent.target.closest('button,.hc-navigation-map-identity,.hc-navigation-map-controls,.hc-navigation-map-status,.hc-navigation-attribution,.hc-navigation-relocate-bar,.hc-navigation-track-details'))return;if(!state.pinMode&&!state.relocatingPlace){const oRect=map.getBoundingClientRect();oTracksPanel?.pick(oEvent.clientX-oRect.left,oEvent.clientY-oRect.top);return;}state.pinPoint=mapClientPointToCoordinates(oEvent.clientX,oEvent.clientY);if(state.relocatingPlace){state.lat=+state.pinPoint.latitude;state.lon=+state.pinPoint.longitude;renderMap();return}setPinMode(false);renderMap();openPinPoint()};
@@ -442,7 +611,7 @@ function layerButton(){return $(isDrawerLayout()?'hc-navigation-map-settings':'h
 function fnCloseLayerPopover(){pop.hidden=true;pop.setAttribute('aria-hidden','true');}
 /** Otevře nabídku vrstev a obnoví dostupnost poskytovatelů. Bez vstupů; Promise<void>; mění DOM a čte Core API. */
 async function fnOpenLayerPopover(){pop.hidden=false;pop.setAttribute('aria-hidden','false');positionLayerPopover();try{await refreshMapProviders();}catch(oError){log.warn('hc_navigation: provider refresh failed',oError);}if(!pop.hidden)positionLayerPopover();}
-pop.querySelectorAll('[data-layer]').forEach(oButton=>oButton.onclick=async()=>{state.layer=oButton.dataset.layer;state.zoom=Math.min(state.zoom,layers[state.layer].max);fnCloseLayerPopover();renderMap();await saveSettings()});
+pop.querySelectorAll('[data-layer]').forEach(oButton=>oButton.onclick=async()=>{state.layer=oButton.dataset.layer;state.zoom=Math.min(state.zoom,zoomLimit());fnCloseLayerPopover();renderMap();await saveSettings()});
 
 /**
  * CZ: Připojí výhradně administrátorskou volbu viditelnosti About této aplikace.
@@ -639,9 +808,123 @@ function fnOpenSharingOverview(){
  void load();
 }
 /** Vytvoří jediný formulář s kompaktním výčtem kategorií a odděleným About; bez zápisu nastavení. */
+/** Seřadí čtyři sekce podle účtu, přidá úchyt pro přetažení i tlačítka. Bez návratové hodnoty. */
+function fnMountCards(aSaved){
+ const hList=sidebar.querySelector('.hc-navigation-sidebar-scroll');
+ const aCards=[...hList.querySelectorAll(':scope > details.hc-navigation-module')];
+ const oCards=new Map(aCards.map(hCard=>[hCard.id.replace('hc-navigation-module-',''),hCard]));
+ let bSaving=false;
+ /** Z aktuálního DOM vrátí pořadí klíčů bez zápisu. */
+ function keys(){return [...hList.children].filter(hCard=>aCards.includes(hCard)).map(hCard=>hCard.id.replace('hc-navigation-module-',''));}
+ /** Uspořádá existující prvky podle seznamu a nastaví dostupnost ovládání. */
+ function apply(aOrder){
+  aOrder.forEach((sKey,nIndex)=>{
+   const hCard=oCards.get(sKey);
+   hList.append(hCard);
+   hCard.querySelector('.hc-card-up').disabled=nIndex===0;
+   hCard.querySelector('.hc-card-down').disabled=nIndex===aOrder.length-1;
+  });
+ }
+ /** Přesune klíč na pozici, uloží pořadí na server a při chybě obnoví původní stav. */
+ async function move(sKey,nTarget){
+  const aBefore=keys(),aAfter=[...aBefore];
+  if(bSaving||nTarget<0||nTarget>=aBefore.length||nTarget===aBefore.indexOf(sKey))return;
+  aAfter.splice(aAfter.indexOf(sKey),1);aAfter.splice(nTarget,0,sKey);
+  bSaving=true;apply(aAfter);
+  try{await api('/api/settings/order',{method:'PUT',body:JSON.stringify({order:aAfter})});}
+  catch(oError){apply(aBefore);notifyError(tr('Could not save order'));}
+  finally{bSaving=false;}
+ }
+ for(const [sKey,hCard] of oCards){
+  const hSummary=hCard.querySelector('summary'),hTools=document.createElement('span');
+  hTools.className='hc-card-tools';
+  const sTitle=hSummary.textContent.trim();
+  for(const [sLabel,nStep,sIcon,sClass] of [['Move up',-1,'↑','up'],['Move down',1,'↓','down'],['Reorder',0,'⠿','handle']]){
+   const hButton=document.createElement('button');hButton.type='button';hButton.textContent=sIcon;
+   hButton.className='hc-card-'+sClass;hButton.title=tr(sLabel)+' · '+sTitle;hButton.setAttribute('aria-label',hButton.title);
+   hButton.onclick=oEvent=>{
+    oEvent.preventDefault();oEvent.stopPropagation();
+    if(nStep)void move(sKey,keys().indexOf(sKey)+nStep);
+    else if(!hButton.dataset.dragged)hTools.classList.toggle('is-open');
+    delete hButton.dataset.dragged;
+   };
+   hTools.append(hButton);
+   if(nStep)continue;
+   let hTarget=null,nStart=0;
+   /** Ukončí přetažení a odstraní zvýraznění bez zápisu. */
+   function reset(){hTarget?.classList.remove('hc-card-target');hTarget=null;}
+   hButton.onpointerdown=oEvent=>{
+    if(oEvent.button!==0||bSaving)return;
+    nStart=oEvent.clientY;delete hButton.dataset.dragged;
+    hButton.setPointerCapture(oEvent.pointerId);
+   };
+   hButton.onpointermove=oEvent=>{
+    if(!hButton.hasPointerCapture(oEvent.pointerId)||Math.abs(oEvent.clientY-nStart)<5)return;
+    hButton.dataset.dragged='1';reset();
+    const hOver=document.elementFromPoint(oEvent.clientX,oEvent.clientY)?.closest('[name="hc-navigation-main-section"]');
+    if(aCards.includes(hOver)&&hOver!==hCard){hTarget=hOver;hTarget.classList.add('hc-card-target');}
+   };
+   hButton.onpointerup=()=>{
+    const nTarget=keys().indexOf(hTarget?.id.replace('hc-navigation-module-',''));
+    reset();if(nTarget>=0)void move(sKey,nTarget);
+   };
+   hButton.onpointercancel=hButton.onlostpointercapture=reset;
+  }
+  hSummary.append(hTools);
+ }
+ apply(Array.isArray(aSaved)&&new Set(aSaved).size===oCards.size&&aSaved.length===oCards.size&&aSaved.every(sKey=>oCards.has(sKey))?aSaved:[...oCards.keys()]);
+ const sSection=new URLSearchParams(location.search).get('section');
+ if(oCards.has(sSection)){const hActive=oCards.get(sSection);hActive.open=true;setSidebar(true);hActive.scrollIntoView({block:'nearest'});}
+}
+
+/** Vytvoří přepínatelné karty nastavení. Zachová původní formuláře a jejich posluchače. */
+function fnSettingsCards(hPanel){
+ const hNav=hPanel.parentElement.querySelector('.hc-navigation-settings-tabs'),hForm=hPanel.querySelector('#hc-navigation-settings-form-host');
+ const hAbout=hNav.querySelector('#s-tab-about'),hAboutPanel=hPanel.parentElement.querySelector('#s-panel-about');
+ hNav.replaceChildren();hNav.classList.add('hc-nav-cards');
+ const aSections=[...hPanel.querySelectorAll('details.hc-navigation-settings-category')];
+ const aTabs=[];
+ for(const hSection of aSections){
+  const sTitle=hSection.querySelector('summary').lastChild.textContent.trim();
+  const sGroup=sTitle===tr('Map appearance')?tr('Navigation'):sTitle===tr('My devices')?tr('Location and history'):sTitle;
+  let oTab=aTabs.find(oItem=>oItem.sGroup===sGroup);
+  if(!oTab){
+   const hButton=document.createElement('button');
+   hButton.type='button';hButton.className='hc-nav-card';hButton.textContent=sGroup;
+   hButton.setAttribute('role','tab');hButton.setAttribute('aria-controls','s-panel-general');
+   const nIndex=aTabs.length;
+   hButton.onclick=()=>select(nIndex);
+   hNav.append(hButton);oTab={hButton,sGroup,aSections:[]};aTabs.push(oTab);
+  }
+  if(hSection.querySelector('.hc-navigation-photo-config'))oTab.hButton.dataset.media='1';
+  oTab.aSections.push(hSection);
+  hSection.addEventListener('invalid',()=>oTab.hButton.click(),true);
+  hSection.openTab=()=>oTab.hButton.click();
+  if(sGroup===tr('Navigation')||sGroup===tr('Location and history')){
+   const hHeading=document.createElement('h3');hHeading.textContent=sTitle;
+   hSection.querySelector('.hc-app-settings-group').prepend(hHeading);
+  }
+ }
+ /** Přepne záložku podle indexu a zobrazí související skupiny. Bez zápisu na server. */
+ function select(nActive){
+  aTabs.forEach((oTab,nIndex)=>{
+   const bOpen=nIndex===nActive;
+   for(const hSection of oTab.aSections){hSection.hidden=!bOpen;hSection.open=bOpen;}
+   oTab.hButton.setAttribute('aria-selected',String(bOpen));
+   oTab.hButton.setAttribute('aria-pressed',String(bOpen));
+   oTab.hButton.classList.toggle('active',bOpen);
+  });
+  hPanel.hidden=nActive<0;hAboutPanel.hidden=nActive>=0;
+  hAbout.classList.toggle('active',nActive<0);hAbout.setAttribute('aria-selected',String(nActive<0));
+  hForm.hidden=nActive<0||!aTabs[nActive].aSections.some(hSection=>hForm.contains(hSection));
+  hPanel.classList.toggle('hc-settings-pair',nActive>=0&&hForm.hidden&&aTabs[nActive].aSections.length>1);
+ }
+ hNav.append(hAbout);hAbout.onclick=()=>select(-1);select(0);
+}
+
 function createSettingsContent(){
  const oWrap=document.createElement('div');oWrap.className='hc-navigation-settings';
- oWrap.innerHTML=`<div class="hc-navigation-settings-tabs" role="tablist"><button id="s-tab-general" class="active" type="button" role="tab" aria-selected="true">⚙ ${esc(tr('Settings'))}</button><button id="s-tab-about" type="button" role="tab" aria-selected="false">${esc(tr('About application'))}</button></div><section id="s-panel-general" class="hc-navigation-settings-panel hc-navigation-form" role="tabpanel"></section><section id="s-panel-about" class="hc-navigation-settings-panel" role="tabpanel" hidden><div id="hc-navigation-about-host"></div></section>`;
+ oWrap.innerHTML=`<div class="hc-navigation-settings-tabs" role="tablist"><button id="s-tab-about" type="button" role="tab" aria-selected="false">${esc(tr('About application'))}</button></div><section id="s-panel-general" class="hc-navigation-settings-panel hc-navigation-form" role="tabpanel"></section><section id="s-panel-about" class="hc-navigation-settings-panel" role="tabpanel" hidden><div id="hc-navigation-about-host"></div></section>`;
  const oGeneral=oWrap.querySelector('#s-panel-general');
  const oFormHost=document.createElement('div');oFormHost.id='hc-navigation-settings-form-host';oGeneral.append(oFormHost);
  settingsFormController=core.forms.create([
@@ -649,11 +932,19 @@ function createSettingsContent(){
   {id:'defaultTravelMode',label:tr('Default travel mode'),type:'select',value:state.settings.defaultTravelMode,options:[{value:'walking',label:'🚶 '+tr('Walking')},{value:'bicycling',label:'🚲 '+tr('Bicycle')},{value:'driving',label:'🚗 '+tr('Car')}]},
   {id:'directNavigation',label:tr('Open the default app immediately after clicking Navigate'),type:'checkbox',value:!!state.settings.directNavigation},
   {id:'customNavigationUrl',label:tr('Custom URL template'),type:'text',value:state.settings.customNavigationUrl||'',placeholder:'https://…?lat={lat}&lon={lon}&mode={mode}'},
-  {id:'defaultZoom',label:tr('Default map zoom'),type:'number',value:state.zoom,min:2,max:19,step:1},
+  {id:'digitalZoom',label:tr('Digital zoom (20–22)'),type:'checkbox',value:state.settings.digitalZoom!==false},
+  {id:'defaultZoom',label:tr('Default map zoom'),type:'number',value:state.zoom,min:2,max:nDisplayZoom,step:1},
  ]);fnGroupSettingsFields(settingsFormController.element,[
   {title:tr('Navigation'),ids:['navigationProvider','defaultTravelMode','directNavigation','customNavigationUrl']},
-  {title:tr('Map appearance'),ids:['defaultZoom']}
+  {title:tr('Map appearance'),ids:['digitalZoom','defaultZoom']}
  ]);oFormHost.append(settingsFormController.element);
+ const hDigital=settingsFormController.element.querySelector('[name="digitalZoom"]');
+ const hZoom=settingsFormController.element.querySelector('[name="defaultZoom"]');
+ hDigital.onchange=()=>{
+     hZoom.max=String(hDigital.checked?nDisplayZoom:nNativeZoom);
+     if(Number(hZoom.value)>Number(hZoom.max)) hZoom.value=hZoom.max;
+ };
+ hDigital.onchange();
  const oOpacity=document.createElement('label');oOpacity.className='hc-navigation-opacity-setting';oOpacity.innerHTML=`<span>${esc(tr('Floating controls opacity (%)'))}: <output id="s-overlay-opacity-value">${Number(state.settings.overlayOpacity)||88} %</output></span><input id="s-overlay-opacity" type="range" min="20" max="100" step="5" value="${Number(state.settings.overlayOpacity)||88}">`;(settingsFormController.element.querySelector('[name="defaultZoom"]')?.closest('.hc-app-settings-group')||oGeneral).append(oOpacity);
  const oHelp=document.createElement('p');oHelp.className='hc-navigation-help';oHelp.textContent=tr('Placeholders')+': {lat}, {lon}, {mode}, {originLat}, {originLon}.';(settingsFormController.element.querySelector('[name="customNavigationUrl"]')?.closest('.hc-app-settings-group')||oGeneral).append(oHelp);
  const oServices=document.createElement('section');oServices.className='hc-navigation-core-map-services hc-app-settings-group';oServices.innerHTML=`<h3>${esc(tr('Shared map services'))}</h3><p>${esc(tr('Map tiles, shared cache and provider API keys are managed by Shared App Core.'))}</p><div id="s-map-diagnostics" class="hc-navigation-map-diagnostics" aria-live="polite">${esc(tr('Loading map cache diagnostics…'))}</div><div class="hc-navigation-core-map-actions"><button id="s-map-diagnostics-refresh" type="button">${esc(tr('Refresh status'))}</button><button id="s-map-cache" type="button">${esc(tr('Cache settings and statistics'))}</button></div>`;oGeneral.append(oServices);
@@ -672,8 +963,9 @@ function createSettingsContent(){
   ...(oHistoryPanel?[['Private history settings',()=>void oHistoryPanel.openSettings()]]:[])]);
  if(oLivePanel){const hCategory=[...oGeneral.querySelectorAll('details')].find(hNode=>hNode.querySelector('summary')?.textContent.includes(tr('Location and history')));const hBody=hCategory?.querySelector('.hc-app-settings-group');if(hBody){for(const [sId,sKey,bValue] of [['s-record-sharing','Record history while sharing',!!state.settings.recordWhileSharing],['s-show-shared','Show shared locations on map',state.settings.showSharedLocations!==false]]){const hLabel=document.createElement('label'),hCheck=document.createElement('input');hCheck.type='checkbox';hCheck.id=sId;hCheck.checked=bValue;hLabel.append(hCheck,document.createTextNode(' '+tr(sKey)));hBody.prepend(hLabel);}if(oHistoryPanel){const hButton=document.createElement('button');hButton.type='button';hButton.textContent=tr('Show my history');hButton.onclick=()=>{closeModal();fnOpenPeopleSection('hc-navigation-module-history');oHistoryPanel.showOwn();};hBody.append(hButton);}}}
  if(oFamilyPanel){const hGroup=document.createElement('section'),hTitle=document.createElement('h3');hGroup.className='hc-app-settings-group';hTitle.textContent=tr('Groups');hGroup.append(hTitle,oFamilyPanel.settingsContent());oGeneral.insertBefore(hGroup,oServices);fnSettingsCategory(hGroup,'👪');}
+ if(oPhotoPanel){const hPhotos=oPhotoPanel.settings();oGeneral.insertBefore(hPhotos,oServices);fnSettingsCategory(hPhotos,'📷');}
  oServices.querySelector('h3').textContent=tr('Advanced settings');fnSettingsCategory(oServices,'⚙');
- const oActions=document.createElement('div');oActions.className='hc-navigation-actions';oActions.innerHTML=`<button id="s-save" class="primary" type="button">${esc(tr('Save'))}</button>`;oGeneral.append(oActions);return oWrap;
+ const oActions=document.createElement('div');oActions.className='hc-navigation-actions';oActions.innerHTML=`<button id="s-save" class="primary" type="button">${esc(tr('Save'))}</button>`;oGeneral.append(oActions);fnSettingsCards(oGeneral);return oWrap;
 }
 function formatBytes(n){const v=Number(n)||0;return v>=1073741824?(v/1073741824).toFixed(2)+' GiB':(v/1048576).toFixed(1)+' MiB'}
 function renderMapDiagnostics(){const el=$('s-map-diagnostics');if(!el)return;if(mapDiagnosticsError){el.classList.add('is-error');el.textContent=tr('Map cache diagnostics are unavailable: {error}',{error:mapDiagnosticsError});return}el.classList.remove('is-error');if(!mapDiagnostics){el.textContent=tr('Loading map cache diagnostics…');return}const providerState=(mapDiagnostics.providers||[]).map(p=>`${p.name||p.id}: ${!p.enabled?tr('disabled'):p.requiresApiKey&&!p.configured?tr('API key missing'):tr('ready')}`).join(' · ')||'—';el.innerHTML=`<div><strong>${esc(tr('Cache'))}</strong><span>${esc(tr('{count} tiles, {size}, {percent}% used',{count:mapDiagnostics.cacheEntryCount||0,size:formatBytes(mapDiagnostics.cacheBytes),percent:Number(mapDiagnostics.cacheUsagePercent||0).toFixed(2)}))}</span></div><div><strong>${esc(tr('Hit / miss today'))}</strong><span>${esc(String(mapDiagnostics.cacheHits||0)+' / '+String(mapDiagnostics.cacheMisses||0))}</span></div><div><strong>${esc(tr('External / saved requests'))}</strong><span>${esc(String(mapDiagnostics.externalRequests||0)+' / '+String(mapDiagnostics.savedExternalRequests||0))}</span></div><div><strong>${esc(tr('Providers'))}</strong><span>${esc(providerState)}</span></div><small>${esc(mapDiagnostics.canManage?tr('You can manage the global map cache settings.'):tr('Statistics are read-only; only an administrator can change global cache settings.'))}</small>${mapDiagnostics.canManage?`<div class="hc-navigation-map-key-offer"><label>${esc(tr('Offer a Mapy.com API key to Shared App Core'))}<input id="s-mapy-key" type="password" autocomplete="new-password" placeholder="Mapy.com API key"></label><button id="s-mapy-key-offer" type="button">${esc(tr('Validate and activate key'))}</button><small>${esc(tr('The key is validated and stored only by Shared App Core. Navigation never reads the active key back.'))}</small></div>`:''}`;if(mapDiagnostics.canManage)$('s-mapy-key-offer')?.addEventListener('click',()=>void offerMapyKey())}
@@ -682,12 +974,42 @@ async function offerMapyKey(){const input=$('s-mapy-key'),button=$('s-mapy-key-o
 /** CZ: Otevře plné About, pokud aktuální politika dovoluje. Vstup žádný, výstup Promise<void>; otevře Core dialog. */
 async function openAbout(){if(!(await core.about.getPolicy(APP).catch(()=>null))?.canViewAbout)return;modal(tr('About application'),`<div id="hc-navigation-about-host"></div>`);activeAbout=core.about.mount($('hc-navigation-about-host'),{app:{id:APP},heading:tr('About application')});}
 function schedulePreferenceSave(){window.clearTimeout(preferenceSaveTimer);preferenceSaveTimer=window.setTimeout(()=>{preferenceSaveTimer=null;void saveSettings().catch(oError=>notifyError(oError instanceof Error?oError.message:String(oError)))},500)}
-function openSettings(){if(oSettingsDialog)return;closeModal(true);const oContent=createSettingsContent();oSettingsDialog=modal(tr('Settings'),oContent);const oGeneral=$('s-panel-general'),oAboutPanel=$('s-panel-about'),oGeneralTab=$('s-tab-general'),oAboutTab=$('s-tab-about'),oOpacity=$('s-overlay-opacity'),oOpacityValue=$('s-overlay-opacity-value');const fnSelectTab=bAbout=>{oGeneral.hidden=bAbout;oAboutPanel.hidden=!bAbout;oGeneralTab.classList.toggle('active',!bAbout);oAboutTab.classList.toggle('active',bAbout);oGeneralTab.setAttribute('aria-selected',bAbout?'false':'true');oAboutTab.setAttribute('aria-selected',bAbout?'true':'false')};oGeneralTab.onclick=()=>fnSelectTab(false);oAboutTab.onclick=()=>fnSelectTab(true);activeAbout=core.about.mount($('hc-navigation-about-host'),{app:{id:APP},heading:tr('About application')});void fnMountAppAboutPreference(oGeneral,core,APP,tr);oOpacity.oninput=()=>{oOpacityValue.textContent=oOpacity.value+' %';state.settings.overlayOpacity=Number(oOpacity.value);applyOverlayOpacity();schedulePreferenceSave()};$('s-map-cache').onclick=()=>core.maps.cache.openSettings();$('s-map-diagnostics-refresh').onclick=()=>void loadMapDiagnostics();void loadMapDiagnostics();const hSave=$('s-save');hSave.onclick=async()=>{if(hSave.disabled)return;if(!settingsFormController?.validate()){oGeneral.querySelectorAll('details').forEach(hCategory=>hCategory.open=true);return;}const oValues=settingsFormController.values();state.settings.navigationProvider=String(oValues.navigationProvider||'ask');state.settings.defaultTravelMode=String(oValues.defaultTravelMode||'walking');state.settings.directNavigation=!!oValues.directNavigation;state.settings.customNavigationUrl=String(oValues.customNavigationUrl||'').trim();const hRecord=$('s-record-sharing'),hShared=$('s-show-shared');const bRecord=hRecord?hRecord.checked:!!state.settings.recordWhileSharing,bShared=hShared?hShared.checked:state.settings.showSharedLocations!==false;state.settings.overlayOpacity=Math.max(20,Math.min(100,Number(oOpacity.value)||88));state.zoom=Math.max(2,Math.min(19,Number(oValues.defaultZoom)||14));applyOverlayOpacity();hSave.disabled=true;try{window.clearTimeout(preferenceSaveTimer);preferenceSaveTimer=null;await saveSettings({recordWhileSharing:bRecord,showSharedLocations:bShared});state.settings.recordWhileSharing=bRecord;state.settings.showSharedLocations=bShared;oLivePanel?.setVisibility(bShared);if(!bRecord)oHistoryPanel?.stopLinked();renderMap();notifySuccess(tr('Saved.'))}catch(oError){notifyError(oError instanceof Error?oError.message:String(oError))}finally{hSave.disabled=false}}}
-async function saveSettings(oExtra={}){await settingsClient.save({mapLayer:state.layer,defaultZoom:state.zoom,navigationProvider:state.settings.navigationProvider,defaultTravelMode:state.settings.defaultTravelMode,directNavigation:!!state.settings.directNavigation,customNavigationUrl:state.settings.customNavigationUrl||'',overlayOpacity:state.settings.overlayOpacity||88,lastLatitude:state.settings.lastLatitude,lastLongitude:state.settings.lastLongitude,lastAccuracy:state.settings.lastAccuracy,lastLocatedAt:state.settings.lastLocatedAt,...(oTracksPanel?.preferences()||{}),...oExtra})}
+function openSettings(){if(oSettingsDialog)return;closeModal(true);const oContent=createSettingsContent();oSettingsDialog=modal(tr('Settings'),oContent);const oGeneral=$('s-panel-general'),oOpacity=$('s-overlay-opacity'),oOpacityValue=$('s-overlay-opacity-value');activeAbout=core.about.mount($('hc-navigation-about-host'),{app:{id:APP},heading:tr('About application')});void fnMountAppAboutPreference(oGeneral,core,APP,tr);oOpacity.oninput=()=>{oOpacityValue.textContent=oOpacity.value+' %';state.settings.overlayOpacity=Number(oOpacity.value);applyOverlayOpacity();schedulePreferenceSave()};$('s-map-cache').onclick=()=>core.maps.cache.openSettings();$('s-map-diagnostics-refresh').onclick=()=>void loadMapDiagnostics();void loadMapDiagnostics();const hSave=$('s-save');hSave.onclick=async()=>{if(hSave.disabled)return;if(!settingsFormController?.validate()){const hInvalid=oGeneral.querySelector(':invalid,[aria-invalid="true"]')?.closest('.hc-navigation-settings-category');
+if(hInvalid)hInvalid.openTab();else oContent.querySelector('.hc-nav-card')?.click();return;}const oValues=settingsFormController.values();state.settings.navigationProvider=String(oValues.navigationProvider||'ask');state.settings.defaultTravelMode=String(oValues.defaultTravelMode||'walking');state.settings.directNavigation=!!oValues.directNavigation;state.settings.customNavigationUrl=String(oValues.customNavigationUrl||'').trim();const hRecord=$('s-record-sharing'),hShared=$('s-show-shared');const bRecord=hRecord?hRecord.checked:!!state.settings.recordWhileSharing,bShared=hShared?hShared.checked:state.settings.showSharedLocations!==false;state.settings.overlayOpacity=Math.max(20,Math.min(100,Number(oOpacity.value)||88));const bDigital=!!oValues.digitalZoom;const nNewZoom=Math.max(2,Math.min(bDigital?nDisplayZoom:nNativeZoom,Math.round(Number(oValues.defaultZoom)||14)));applyOverlayOpacity();hSave.disabled=true;try{const hMedia=oGeneral.querySelector('.hc-navigation-photo-config');
+if(hMedia?.commitFolder && !await hMedia.commitFolder()){oContent.querySelector('.hc-nav-card[data-media]')?.click();return;}
+const sPhotoStartup=hMedia?.querySelector('[name="photoStartup"]')?.value;
+window.clearTimeout(preferenceSaveTimer);preferenceSaveTimer=null;await saveSettings({recordWhileSharing:bRecord,showSharedLocations:bShared,digitalZoom:bDigital,defaultZoom:nNewZoom,...(sPhotoStartup?{photoStartup:sPhotoStartup}:{})});
+if(sPhotoStartup)oPhotoPanel?.setStartup(sPhotoStartup);
+state.settings.digitalZoom=bDigital;state.zoom=nNewZoom;state.settings.recordWhileSharing=bRecord;state.settings.showSharedLocations=bShared;oLivePanel?.setVisibility(bShared);if(!bRecord)oHistoryPanel?.stopLinked();renderMap();notifySuccess(tr('Saved.'))}catch(oError){notifyError(oError instanceof Error?oError.message:String(oError))}finally{hSave.disabled=false}}}
+async function saveSettings(oExtra={}){await settingsClient.save({mapLayer:state.layer,digitalZoom:state.settings.digitalZoom!==false,defaultZoom:state.zoom,navigationProvider:state.settings.navigationProvider,defaultTravelMode:state.settings.defaultTravelMode,directNavigation:!!state.settings.directNavigation,customNavigationUrl:state.settings.customNavigationUrl||'',overlayOpacity:state.settings.overlayOpacity||88,lastLatitude:state.settings.lastLatitude,lastLongitude:state.settings.lastLongitude,lastAccuracy:state.settings.lastAccuracy,lastLocatedAt:state.settings.lastLocatedAt,...(oTracksPanel?.preferences()||{}),...oExtra})}
+
+
+//** -------------------------------------------------------------------
+/** Ze středu skupiny v pixelech a kroku přiblížení nastaví kameru mapy.
+ * Zruší sledování polohy. Vrátí false, pokud již vrstva další přiblížení nedovoluje.
+ */
+function focusPhotoGroup(nX,nY,nStep) {
+    const nZoom=Math.min(zoomLimit(),state.zoom+nStep);
+    if(nZoom<=state.zoom) return false;
+    const oRect=map.getBoundingClientRect();
+    const oCenter=mapClientPointToCoordinates(oRect.left+nX,oRect.top+nY);
+    followUserLocation=false;
+    state.lon=((oCenter.longitude+540)%360+360)%360-180;
+    state.lat=Math.max(-85.05112878,Math.min(85.05112878,oCenter.latitude));
+    state.zoom=nZoom;
+    renderMap();
+    return true;
+}
 
 const fnDocumentClick=e=>{const target=/** @type {any} */(e.target),pickerClick=!!target.closest?.('.hc-shared-app-core-picker,.hc-shared-app-core-picker__result,.hc-shared-app-core-picker__results,.hc-shared-app-core-picker__chip');if(activePlaceMenu&&!activePlaceMenu.contains(target)&&!pickerClick)closePlaceMenu();if(!pop.hidden&&!pop.contains(target)&&!layerButton()?.contains(target)){fnCloseLayerPopover()}if(searchResults&&!searchResults.hidden&&!target.closest('.hc-navigation-search-wrap'))hideSearchResults()};fnListen(document,'click',fnDocumentClick);
-function createCoreMapDriver(){const oListeners=new Map();const fEmit=sEvent=>(oListeners.get(sEvent)||new Set()).forEach(fn=>fn());return {getCenter:()=>({lat:state.lat,lon:state.lon}),getZoom:()=>state.zoom,getBounds:()=>{const oRect=map.getBoundingClientRect(),nScale=256*Math.pow(2,state.zoom),nCx=lng2x(state.lon,state.zoom)*256,nCy=lat2y(state.lat,state.zoom)*256;return {north:y2lat((nCy-oRect.height/2)/256,state.zoom),south:y2lat((nCy+oRect.height/2)/256,state.zoom),west:x2lng((nCx-oRect.width/2)/256,state.zoom),east:x2lng((nCx+oRect.width/2)/256,state.zoom)}},setView:(oCenter,nZoom)=>{fEmit('movestart');state.lat=oCenter.lat;state.lon=oCenter.lon;if(Number.isFinite(nZoom))state.zoom=Math.max(2,Math.min(19,Number(nZoom)));renderMap();fEmit('moveend')},zoomIn:()=>{fEmit('zoomstart');state.zoom=Math.min(layers[state.layer].max,state.zoom+1);renderMap();fEmit('zoomend')},zoomOut:()=>{fEmit('zoomstart');state.zoom=Math.max(2,state.zoom-1);renderMap();fEmit('zoomend')},invalidateSize:()=>renderMap(),on:(sEvent,fn)=>{const oSet=oListeners.get(sEvent)||new Set();oSet.add(fn);oListeners.set(sEvent,oSet)},off:(sEvent,fn)=>oListeners.get(sEvent)?.delete(fn),destroy:()=>oListeners.clear()}}
-async function init(){try{core.about.register({id:APP,name:tr('Places & Navigation'),version:String(app.dataset.appVersion||''),repository:'https://github.com/hacesoft/Places-and-Navigation',releaseNotes:'https://github.com/hacesoft/Places-and-Navigation/tree/HEAD/release',documentation:'https://github.com/hacesoft/Places-and-Navigation#readme'});fnListen($('hc-navigation-map-settings'),'click',fnOpenApplicationMenu);fnListen($('hc-navigation-app-menu'),'click',fnOpenApplicationMenu);await refreshMapProviders();const s=await settingsClient.load();state.layer=layers[s.mapLayer]?s.mapLayer:'osm';if(layers[state.layer]?.requiresMapy&&!mapyAvailable){state.layer='osm';notifyWarning(tr('The selected map layer requires Mapy.com in Shared App Core. Open map cache/settings to configure the provider.'))}state.zoom=+s.defaultZoom||14;const hasSavedValues=s.lastLatitude!==null&&s.lastLatitude!==undefined&&s.lastLatitude!==''&&s.lastLongitude!==null&&s.lastLongitude!==undefined&&s.lastLongitude!=='',savedLat=hasSavedValues?Number(s.lastLatitude):NaN,savedLon=hasSavedValues?Number(s.lastLongitude):NaN,hasSavedPosition=Number.isFinite(savedLat)&&Number.isFinite(savedLon)&&savedLat>=-90&&savedLat<=90&&savedLon>=-180&&savedLon<=180;if(hasSavedPosition){state.lat=savedLat;state.lon=savedLon;state.zoom=Math.max(state.zoom,16)}state.settings={recordWhileSharing:s.recordWhileSharing===true,showSharedLocations:s.showSharedLocations!==false,navigationProvider:s.navigationProvider||'ask',defaultTravelMode:s.defaultTravelMode||'walking',directNavigation:!!s.directNavigation,customNavigationUrl:s.customNavigationUrl||'',overlayOpacity:Number(s.overlayOpacity)||88,lastLatitude:hasSavedPosition?savedLat:null,lastLongitude:hasSavedPosition?savedLon:null,lastAccuracy:s.lastAccuracy!==null&&Number.isFinite(Number(s.lastAccuracy))?Number(s.lastAccuracy):null,lastLocatedAt:s.lastLocatedAt!==null&&Number.isFinite(Number(s.lastLocatedAt))?Number(s.lastLocatedAt):null};applyOverlayOpacity();mapController=core.maps.mount(map,{driver:createCoreMapDriver(),center:{lat:state.lat,lon:state.lon},zoom:state.zoom,home:{lat:state.lat,lon:state.lon},controls:{zoom:false,home:false,gps:false,compass:false}});await mapController.addLayer({id:'hc_navigation_domain',attach:()=>{},update:()=>renderMap(),detach:()=>{},destroy:()=>{}});layoutController=core.layout.observe(app,{heightMode:'viewport',topOffset:50,onResize:()=>{syncVisualViewport();if(!isDrawerLayout())closeSidebar();mapController?.refresh('resize')}});syncVisualViewport();fnMountSidebarResize();await reload();if(!document.contains(app))return;oTracksPanel=window.HcNavigationTracks({host:$('hc-navigation-tracks'),map,tracks:core.tracks,elevationLookup:async aPositions=>{const oResponse=await fetch(OC.generateUrl('/apps/hc_shared_app_core/api/v1/maps/elevation'),{method:'POST',cache:'no-store',headers:{requesttoken:OC.requestToken,'Content-Type':'application/json'},body:JSON.stringify({positions:aPositions})});if(!oResponse.ok)throw new Error('ELEVATION_UNAVAILABLE');const oData=await oResponse.json();return oData.heights;},storage:fnTrackStorage(),dialog:modal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user','group'],multiple:false,placeholder:tr('Find user or group')});return activePicker},confirmRemove:sName=>core.dialogs.confirm({title:tr('Remove track'),message:sName,confirmLabel:tr('Delete'),cancelLabel:tr('Cancel'),danger:true}),cardPreferences:{widthPercent:s.trackCardWidthPercent,heightPercent:s.trackCardHeightPercent,width:s.trackCardWidth,height:s.trackCardHeight,opacity:s.trackCardOpacity,axis:s.trackChartAxis,layout:s.trackChartLayout,showBreaks:s.trackChartShowBreaks,histogram:s.trackChartHistogram},translate:tr,fit:fitTrack,project:projectTrackPoint,revealPosition:revealTrackPosition,openDetail:()=>{if(isDrawerLayout())closeSidebar()},focusMap:()=>{if(isDrawerLayout())closeSidebar()},focusList:()=>{const hModule=$('hc-navigation-module-tracks');if(hModule)hModule.open=true;/* Mobilní výsuvný panel se sám neotevírá. */},refresh:()=>renderMap()});lifecycleCleanups.push(()=>oTracksPanel?.destroy());if(window.HcNavigationLiveLocation){const aIndicators=[...app.querySelectorAll('.hc-navigation-version-row')].map(hHost=>{const hIndicator=document.createElement('span');hIndicator.className='hc-navigation-live-indicator';hIndicator.dataset.kind='live';hIndicator.setAttribute('role','img');hIndicator.hidden=true;hHost.append(hIndicator);return hIndicator;});oLivePanel=window.HcNavigationLiveLocation({accountId:String(app.dataset.userId||''),onOwnPosition:applyAccountPosition,host:$('hc-navigation-live'),quickHost:$('hc-navigation-live-quick'),familyHost:$('hc-navigation-family-start'),showShared:state.settings.showSharedLocations,onStarted:fnGuard=>{if(state.settings.recordWhileSharing&&oHistoryPanel)return oHistoryPanel.startLinked(()=>state.settings.recordWhileSharing&&fnGuard());},onStopped:()=>oHistoryPanel?.stopLinked(),map,translate:tr,api,project:projectTrackPoint,focus:oPoint=>{state.lat=Math.max(-85.05112878,Math.min(85.05112878,oPoint.lat));state.lon=oPoint.lon;followUserLocation=false;renderMap();if(isDrawerLayout())closeSidebar();},dialog:modal,closeDialog:closeModal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user'],multiple:false,placeholder:tr('Find user or group')});return activePicker;},confirm:(sTitle,sMessage)=>core.dialogs.confirm({title:sTitle,message:sMessage,confirmLabel:tr('Start location sharing'),cancelLabel:tr('Cancel')}),notify:sMessage=>notifyWarning(sMessage),indicators:aIndicators});lifecycleCleanups.push(()=>oLivePanel?.destroy());}if(window.HcNavigationHistory&&window.HcNavigationLiveSampling){const aIndicators=[...app.querySelectorAll('.hc-navigation-version-row')].map(hHost=>{const hIndicator=document.createElement('span');hIndicator.className='hc-navigation-live-indicator';hIndicator.dataset.kind='history';hIndicator.setAttribute('role','img');hIndicator.hidden=true;hHost.append(hIndicator);return hIndicator;});oHistoryPanel=window.HcNavigationHistory({host:$('hc-navigation-history'),quickHost:$('hc-navigation-history-quick'),map,translate:tr,api,project:projectTrackPoint,focus:oPoint=>{state.lat=Math.max(-85.05112878,Math.min(85.05112878,oPoint.lat));state.lon=oPoint.lon;followUserLocation=false;renderMap();if(isDrawerLayout())closeSidebar();},dialog:modal,closeDialog:closeModal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user'],multiple:false,placeholder:tr('Find user or group')});return activePicker;},confirm:(sTitle,sMessage)=>core.dialogs.confirm({title:sTitle,message:sMessage,confirmLabel:sTitle,cancelLabel:tr('Cancel')}),notify:sMessage=>notifyWarning(sMessage),indicators:aIndicators});lifecycleCleanups.push(()=>oHistoryPanel?.destroy());}if(window.HcNavigationFamily){oFamilyPanel=window.HcNavigationFamily({host:$('hc-navigation-family'),noticeHost:$('hc-navigation-module-people').querySelector('summary'),translate:tr,api,groupHistory:fnOpenGroupHistory,groupSettings:sId=>oLivePanel?.openSettings(sId),groupLive:sId=>oLivePanel?.openFamily(sId),showHistory:(sId,sOwner)=>{if(oHistoryPanel){fnOpenPeopleSection('hc-navigation-module-history');oHistoryPanel.showFamily(sId,sOwner);}},dialog:modal,closeDialog:closeModal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user'],multiple:false,placeholder:tr('Find user or group')});return activePicker;},confirm:(sTitle,sMessage)=>core.dialogs.confirm({title:sTitle,message:sMessage,confirmLabel:sTitle,cancelLabel:tr('Cancel')})});lifecycleCleanups.push(()=>oFamilyPanel?.destroy());}const hOverview=$('hc-navigation-sharing-overview');hOverview.hidden=true;fnListen(hOverview,'click',fnOpenSharingOverview);startLocationTracking(isDrawerLayout()||!hasSavedPosition,true);requestAnimationFrame(()=>{if(document.contains(app))mapController?.refresh()})}catch(oError){log.error('hc_navigation: initialization failed',oError);$('hc-navigation-map-status').textContent=tr('Error loading application');notifyError(oError instanceof Error?oError.message:String(oError));throw oError}}
+function createCoreMapDriver(){const oListeners=new Map();const fEmit=sEvent=>(oListeners.get(sEvent)||new Set()).forEach(fn=>fn());return {getCenter:()=>({lat:state.lat,lon:state.lon}),getZoom:()=>state.zoom,getBounds:()=>{const oRect=map.getBoundingClientRect(),nScale=256*Math.pow(2,state.zoom),nCx=lng2x(state.lon,state.zoom)*256,nCy=lat2y(state.lat,state.zoom)*256;return {north:y2lat((nCy-oRect.height/2)/256,state.zoom),south:y2lat((nCy+oRect.height/2)/256,state.zoom),west:x2lng((nCx-oRect.width/2)/256,state.zoom),east:x2lng((nCx+oRect.width/2)/256,state.zoom)}},setView:(oCenter,nZoom)=>{fEmit('movestart');state.lat=oCenter.lat;state.lon=oCenter.lon;if(Number.isFinite(nZoom))state.zoom=Math.max(2,Math.min(zoomLimit(),Math.round(nZoom)));renderMap();fEmit('moveend')},zoomIn:()=>{fEmit('zoomstart');state.zoom=Math.min(zoomLimit(),state.zoom+1);renderMap();fEmit('zoomend')},zoomOut:()=>{fEmit('zoomstart');state.zoom=Math.max(2,state.zoom-1);renderMap();fEmit('zoomend')},invalidateSize:()=>renderMap(),on:(sEvent,fn)=>{const oSet=oListeners.get(sEvent)||new Set();oSet.add(fn);oListeners.set(sEvent,oSet)},off:(sEvent,fn)=>oListeners.get(sEvent)?.delete(fn),destroy:()=>oListeners.clear()}}
+async function init(){try{core.about.register({id:APP,name:tr('Places & Navigation'),version:String(app.dataset.appVersion||''),repository:'https://github.com/hacesoft/Places-and-Navigation',releaseNotes:'https://github.com/hacesoft/Places-and-Navigation/tree/HEAD/release',documentation:'https://github.com/hacesoft/Places-and-Navigation#readme'});fnListen($('hc-navigation-map-settings'),'click',fnOpenApplicationMenu);fnListen($('hc-navigation-app-menu'),'click',fnOpenApplicationMenu);await refreshMapProviders();const s=await settingsClient.load();fnMountCards(s.cardOrder);state.layer=layers[s.mapLayer]?s.mapLayer:'osm';if(layers[state.layer]?.requiresMapy&&!mapyAvailable){state.layer='osm';notifyWarning(tr('The selected map layer requires Mapy.com in Shared App Core. Open map cache/settings to configure the provider.'))}state.zoom=Math.max(2,Math.min(s.digitalZoom===false?nNativeZoom:nDisplayZoom,Math.round(+s.defaultZoom||14)));const hasSavedValues=s.lastLatitude!==null&&s.lastLatitude!==undefined&&s.lastLatitude!==''&&s.lastLongitude!==null&&s.lastLongitude!==undefined&&s.lastLongitude!=='',savedLat=hasSavedValues?Number(s.lastLatitude):NaN,savedLon=hasSavedValues?Number(s.lastLongitude):NaN,hasSavedPosition=Number.isFinite(savedLat)&&Number.isFinite(savedLon)&&savedLat>=-90&&savedLat<=90&&savedLon>=-180&&savedLon<=180;if(hasSavedPosition){state.lat=savedLat;state.lon=savedLon;state.zoom=Math.max(state.zoom,16)}state.settings={digitalZoom:s.digitalZoom!==false,recordWhileSharing:s.recordWhileSharing===true,showSharedLocations:s.showSharedLocations!==false,navigationProvider:s.navigationProvider||'ask',defaultTravelMode:s.defaultTravelMode||'walking',directNavigation:!!s.directNavigation,customNavigationUrl:s.customNavigationUrl||'',overlayOpacity:Number(s.overlayOpacity)||88,lastLatitude:hasSavedPosition?savedLat:null,lastLongitude:hasSavedPosition?savedLon:null,lastAccuracy:s.lastAccuracy!==null&&Number.isFinite(Number(s.lastAccuracy))?Number(s.lastAccuracy):null,lastLocatedAt:s.lastLocatedAt!==null&&Number.isFinite(Number(s.lastLocatedAt))?Number(s.lastLocatedAt):null};applyOverlayOpacity();mapController=core.maps.mount(map,{driver:createCoreMapDriver(),center:{lat:state.lat,lon:state.lon},zoom:state.zoom,home:{lat:state.lat,lon:state.lon},controls:{zoom:false,home:false,gps:false,compass:false}});await mapController.addLayer({id:'hc_navigation_domain',attach:()=>{},update:()=>renderMap(),detach:()=>{},destroy:()=>{}});layoutController=core.layout.observe(app,{heightMode:'viewport',topOffset:50,onResize:()=>{syncVisualViewport();if(!isDrawerLayout())closeSidebar();mapController?.refresh('resize')}});syncVisualViewport();fnMountSidebarResize();await reload();if(!document.contains(app))return;oTracksPanel=window.HcNavigationTracks({host:$('hc-navigation-tracks'),map,tracks:core.tracks,elevationLookup:async aPositions=>{const oResponse=await fetch(OC.generateUrl('/apps/hc_shared_app_core/api/v1/maps/elevation'),{method:'POST',cache:'no-store',headers:{requesttoken:OC.requestToken,'Content-Type':'application/json'},body:JSON.stringify({positions:aPositions})});if(!oResponse.ok)throw new Error('ELEVATION_UNAVAILABLE');const oData=await oResponse.json();return oData.heights;},storage:fnTrackStorage(),dialog:modal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user','group'],multiple:false,placeholder:tr('Find user or group')});return activePicker},confirmRemove:sName=>core.dialogs.confirm({title:tr('Remove track'),message:sName,confirmLabel:tr('Delete'),cancelLabel:tr('Cancel'),danger:true}),cardPreferences:{widthPercent:s.trackCardWidthPercent,heightPercent:s.trackCardHeightPercent,width:s.trackCardWidth,height:s.trackCardHeight,opacity:s.trackCardOpacity,axis:s.trackChartAxis,layout:s.trackChartLayout,showBreaks:s.trackChartShowBreaks,histogram:s.trackChartHistogram},translate:tr,fit:fitTrack,project:projectTrackPoint,revealPosition:revealTrackPosition,openDetail:()=>{if(isDrawerLayout())closeSidebar()},focusMap:()=>{if(isDrawerLayout())closeSidebar()},focusList:()=>{const hModule=$('hc-navigation-module-tracks');if(hModule)hModule.open=true;/* Mobilní výsuvný panel se sám neotevírá. */},refresh:()=>renderMap()});lifecycleCleanups.push(()=>oTracksPanel?.destroy());if(window.HcNavigationPhotos){
+ const oPhotoDriver=createCoreMapDriver();
+ oPhotoPanel=window.HcNavigationPhotos({hMap:map,hHost:$('hc-navigation-photos'),sUid:String(app.dataset.userId||''),sStartup:s.photoStartup,fnApi:api,fnTr:tr,fnBounds:oPhotoDriver.getBounds,fnProject:projectTrackPoint,
+ fnZoom:oPhotoDriver.getZoom,fnFocus:focusPhotoGroup,fnResize:renderMap,fnDialog:modal,fnRide:()=>oTracksPanel?.photoRange?.()});
+ lifecycleCleanups.push(()=>oPhotoPanel?.destroy());
+}
+if(window.HcNavigationLiveLocation){const aIndicators=[...app.querySelectorAll('.hc-navigation-version-row')].map(hHost=>{const hIndicator=document.createElement('span');hIndicator.className='hc-navigation-live-indicator';hIndicator.dataset.kind='live';hIndicator.setAttribute('role','img');hIndicator.hidden=true;hHost.append(hIndicator);return hIndicator;});oLivePanel=window.HcNavigationLiveLocation({accountId:String(app.dataset.userId||''),onOwnPosition:applyAccountPosition,host:$('hc-navigation-live'),quickHost:$('hc-navigation-live-quick'),familyHost:$('hc-navigation-family-start'),showShared:state.settings.showSharedLocations,onStarted:fnGuard=>{if(state.settings.recordWhileSharing&&oHistoryPanel)return oHistoryPanel.startLinked(()=>state.settings.recordWhileSharing&&fnGuard());},onStopped:()=>oHistoryPanel?.stopLinked(),map,translate:tr,api,project:projectTrackPoint,focus:oPoint=>{state.lat=Math.max(-85.05112878,Math.min(85.05112878,oPoint.lat));state.lon=oPoint.lon;followUserLocation=false;renderMap();if(isDrawerLayout())closeSidebar();},dialog:modal,closeDialog:closeModal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user'],multiple:false,placeholder:tr('Find user or group')});return activePicker;},confirm:(sTitle,sMessage)=>core.dialogs.confirm({title:sTitle,message:sMessage,confirmLabel:tr('Start location sharing'),cancelLabel:tr('Cancel')}),notify:sMessage=>notifyWarning(sMessage),indicators:aIndicators});lifecycleCleanups.push(()=>oLivePanel?.destroy());}if(window.HcNavigationHistory&&window.HcNavigationLiveSampling){const aIndicators=[...app.querySelectorAll('.hc-navigation-version-row')].map(hHost=>{const hIndicator=document.createElement('span');hIndicator.className='hc-navigation-live-indicator';hIndicator.dataset.kind='history';hIndicator.setAttribute('role','img');hIndicator.hidden=true;hHost.append(hIndicator);return hIndicator;});oHistoryPanel=window.HcNavigationHistory({host:$('hc-navigation-history'),quickHost:$('hc-navigation-history-quick'),map,translate:tr,api,project:projectTrackPoint,focus:oPoint=>{state.lat=Math.max(-85.05112878,Math.min(85.05112878,oPoint.lat));state.lon=oPoint.lon;followUserLocation=false;renderMap();if(isDrawerLayout())closeSidebar();},dialog:modal,closeDialog:closeModal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user'],multiple:false,placeholder:tr('Find user or group')});return activePicker;},confirm:(sTitle,sMessage)=>core.dialogs.confirm({title:sTitle,message:sMessage,confirmLabel:sTitle,cancelLabel:tr('Cancel')}),notify:sMessage=>notifyWarning(sMessage),indicators:aIndicators});lifecycleCleanups.push(()=>oHistoryPanel?.destroy());}if(window.HcNavigationFamily){oFamilyPanel=window.HcNavigationFamily({host:$('hc-navigation-family'),noticeHost:$('hc-navigation-module-people').querySelector('summary'),translate:tr,api,groupHistory:fnOpenGroupHistory,groupSettings:sId=>oLivePanel?.openSettings(sId),groupLive:sId=>oLivePanel?.openFamily(sId),showHistory:(sId,sOwner)=>{if(oHistoryPanel){fnOpenPeopleSection('hc-navigation-module-history');oHistoryPanel.showFamily(sId,sOwner);}},dialog:modal,closeDialog:closeModal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user'],multiple:false,placeholder:tr('Find user or group')});return activePicker;},confirm:(sTitle,sMessage)=>core.dialogs.confirm({title:sTitle,message:sMessage,confirmLabel:sTitle,cancelLabel:tr('Cancel')})});lifecycleCleanups.push(()=>oFamilyPanel?.destroy());}const hOverview=$('hc-navigation-sharing-overview');hOverview.hidden=true;fnListen(hOverview,'click',fnOpenSharingOverview);startLocationTracking(isDrawerLayout()||!hasSavedPosition,true);requestAnimationFrame(()=>{if(document.contains(app))mapController?.refresh()})}catch(oError){log.error('hc_navigation: initialization failed',oError);$('hc-navigation-map-status').textContent=tr('Error loading application');notifyError(oError instanceof Error?oError.message:String(oError));throw oError}}
 /** Přesune jediný vyhledávací panel mezi desktopovým záhlavím a mobilní mapou. Bez vstupů a výstupu; zachová obsah, obsluhy a aktualizuje polohu nabídky. */
 function syncVisualViewport(){
  const hBar=$('hc-navigation-search-bar'),hHeader=app.querySelector('.hc-navigation-app-header'),hContent=app.querySelector('.hc-navigation-layout-content');

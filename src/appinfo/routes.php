@@ -1,8 +1,19 @@
 <?php
+/* 2026-12-15 / 1.8.9: volitelný zoom, časové meze médií a práce s cache. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-14 / 1.8.3: karty, volba složky a Dashboard. Předpony s text, n číslo, a pole, o objekt, h prvek, b logická hodnota, fn funkce. */
+/* 2026-12-14 / 1.8.0: samostatná vrstva fotografií a její index. Předpony s text, n číslo, a pole, o objekt, h prvek či stream, b logická hodnota, fn funkce, m smíšený typ. */
 /* 2026-12-03 / 1.0.1: Vlastní admin endpoint About. Maďarská notace: h = DOM prvek, o = objekt, s = řetězec, b = bool, a = pole, fn = funkce. */
 
 return [
     'routes' => [
+        ['name'=>'settings#order','url'=>'/api/settings/order','verb'=>'GET'],
+        ['name'=>'settings#saveOrder','url'=>'/api/settings/order','verb'=>'PUT'],
+        ['name'=>'photo#folders','url'=>'/api/photos/folders','verb'=>'GET'],
+        ['name'=>'photo#status','url'=>'/api/photos/status','verb'=>'GET'],
+        ['name'=>'photo#configure','url'=>'/api/photos/configure','verb'=>'POST'],
+        ['name'=>'photo#manage','url'=>'/api/photos/manage','verb'=>'POST'],
+        ['name'=>'photo#period','url'=>'/api/photos/period','verb'=>'GET'],
+        ['name'=>'photo#points','url'=>'/api/photos/points','verb'=>'GET'],
         // 2026-12-08 / 1.5.2: rodinná historie, samostatné READ ACL.
         // 2026-12-08 / 1.5.3: odvolání rodinné živé relace.
         ['name'=>'family#revokeLive','url'=>'/api/family/live/revoke','verb'=>'POST'],

@@ -1,5 +1,8 @@
 #!/bin/sh
 # HC_INSTALLER_REV=2026-12-06.1
+# 1.8.4 (2026-12-14): kontrola průběhu indexace.
+# 1.8.3 (2026-12-14): Dashboard a barevná ikona v nabídce.
+# 1.8.2 (2026-12-14): společná kontrola CSS/JS včetně photos.js a schématu médií.
 # 1.7.4 (2026-12-11): verify invite_token column.
 # 1.5.6 (2026-12-08): SHA256 vsech zdrojovych runtime souboru pred a po nasazeni.
 # 1.5.3 (2026-12-08): kontrola rodinne zive relace a ACL.
@@ -151,18 +154,26 @@ CORE_REQUIRED="$(sed -n 's/.*"requiredVersion"[[:space:]]*:[[:space:]]*"\([^"]*\
 CORE_ID="hc_shared_app_core"
 [ -n "$CORE_REQUIRED" ] || die "Could not determine required Core version."
 [ "$MIN_NC_MAJOR" = "35" ] && [ "$MAX_NC_MAJOR" = "35" ] || die "info.xml must target exactly NC35."
-# Stale nezavisle soubory: neznama CSS/JS aktiva se nemazou ani nenasazuji.
-# Ocekavany seznam odpovida skutecnym souborum Navigace, ne Sticky Notes.
-# Vstupem je koren src/stage/instalace; vraci 0 nebo 1.
-verify_assets(){
-  pRoot="$1"
-  for sExpected in css/style.css js/app.js js/core-lists-adapter.js js/tracks.js js/live-sampling.js js/live-location.js js/location-history.js js/family.js; do
-    [ -f "$pRoot/$sExpected" ] || return 1
+# Jediný seznam povinných souborů pro zdroje, pracovní kopii a oba kontejnery.
+sAssets="css/style.css js/app.js js/core-lists-adapter.js js/tracks.js js/live-sampling.js js/live-location.js js/location-history.js js/family.js js/photos.js js/dashboard.js css/navigation.css"
+# Parametry jsou kořen, verze a seznam souborů. Kontrola pouze čte, při neshodě skončí s kódem 1.
+sAssetCheck='set -eu
+  pRoot="$1"; sVersion="$2"; sAssets="$3"
+  grep -F "<version>$sVersion</version>" "$pRoot/appinfo/info.xml" >/dev/null || exit 1
+  for sExpected in $sAssets; do
+    [ -f "$pRoot/$sExpected" ] || { echo "Missing asset: $pRoot/$sExpected"; exit 1; }
   done
   for pAsset in "$pRoot/css/"*.css "$pRoot/js/"*.js; do
     [ -f "$pAsset" ] || continue
-    case "$pAsset" in "$pRoot/css/style.css"|"$pRoot/js/app.js"|"$pRoot/js/core-lists-adapter.js"|"$pRoot/js/tracks.js"|"$pRoot/js/live-sampling.js"|"$pRoot/js/live-location.js"|"$pRoot/js/location-history.js"|"$pRoot/js/family.js") ;; *) say "Unexpected asset: $pAsset"; return 1;; esac
-  done
+    bKnown=0
+    for sExpected in $sAssets; do
+      if [ "$pAsset" = "$pRoot/$sExpected" ]; then bKnown=1; break; fi
+    done
+    [ "$bKnown" = 1 ] || { echo "Unexpected asset: $pAsset"; exit 1; }
+  done'
+# Zkontroluje předaný adresář lokálně a vrátí výsledek kontroly bez změn souborů.
+verify_assets(){
+  sh -c "$sAssetCheck" sh "$1" "$SOURCE_VERSION" "$sAssets"
 }
 verify_assets "$APP_DIR" || die "Missing or unexpected CSS/JS source assets. Use a clean source archive."
 hc_step_ok
@@ -296,7 +307,7 @@ DEPLOYED_VERSION="$(read_app_version "$APP_ID")"
 [ "$DEPLOYED_VERSION" = "$SOURCE_VERSION" ] || die "Version verification failed. Source $SOURCE_VERSION, deployed $DEPLOYED_VERSION."
 app_enabled "$APP_ID" || die "$APP_ID is not enabled after installation."
 # Read-only overeni tabulek/sloupcu vytvorenych nativni migraci; zadne opravy ani mazani.
-docker exec -u www-data "$WEB_CONTAINER" php -r 'require "/var/www/html/lib/base.php"; $oDb=\OC::$server->get(\OCP\IDBConnection::class); foreach (["hc_nav_tracks"=>["id","owner","name","filename","track_index","byte_count","sha256","deleted"],"hc_nav_track_acl"=>["track_id","target_type","target_id","permission"],"hc_nav_live"=>["owner","mode","interval_sec","token_hash","expires_at","sample","received_at","family_only"],"hc_nav_fam_live"=>["family_id","adult_key","child_key","adult","child","token_hash"],"hc_nav_live_acl"=>["owner","recipient"],"hc_nav_hist_cfg"=>["owner","mode","interval_sec","retention_days","token_hash","expires_at","received_at","captured_at"],"hc_nav_hist_point"=>["owner","captured_at","expires_at","segment","sample"],"hc_nav_family"=>["id","owner","name"],"hc_nav_family_mem"=>["family_id","uid_key","uid","status","expires_at","invite_token"],"hc_nav_family_rel"=>["family_id","adult_key","child_key","adult","child","status","expires_at"],"hc_nav_family_age"=>["uid_key","uid","adult_at"],"hc_nav_fam_hist"=>["family_id","adult_key","child_key","from_at","until_at","expires_at"],"hc_nav_hist_acl"=>["owner","recipient","from_at","until_at","expires_at"]] as $sTable=>$aCols) { $oDb->getQueryBuilder()->select(...$aCols)->from($sTable)->setMaxResults(1)->executeQuery()->closeCursor(); }' || die "Navigation DB schema verification failed."
+docker exec -u www-data "$WEB_CONTAINER" php -r 'require "/var/www/html/lib/base.php"; $oDb=\OC::$server->get(\OCP\IDBConnection::class); foreach (["hc_nav_source"=>["account","uid","folder","mount","prefix","root_id","cursor_id","changed_at","scan_seen","scan_total","scan_time","scan_state","scan_errors"],"hc_nav_queue"=>["file_id","stamp"],"hc_nav_photo"=>["account","file_id","relative_path","etag","taken_at","lat_e6","lon_e6","media_kind"],"hc_nav_tracks"=>["id","owner","name","filename","track_index","byte_count","sha256","deleted"],"hc_nav_track_acl"=>["track_id","target_type","target_id","permission"],"hc_nav_live"=>["owner","mode","interval_sec","token_hash","expires_at","sample","received_at","family_only"],"hc_nav_fam_live"=>["family_id","adult_key","child_key","adult","child","token_hash"],"hc_nav_live_acl"=>["owner","recipient"],"hc_nav_hist_cfg"=>["owner","mode","interval_sec","retention_days","token_hash","expires_at","received_at","captured_at"],"hc_nav_hist_point"=>["owner","captured_at","expires_at","segment","sample"],"hc_nav_family"=>["id","owner","name"],"hc_nav_family_mem"=>["family_id","uid_key","uid","status","expires_at","invite_token"],"hc_nav_family_rel"=>["family_id","adult_key","child_key","adult","child","status","expires_at"],"hc_nav_family_age"=>["uid_key","uid","adult_at"],"hc_nav_fam_hist"=>["family_id","adult_key","child_key","from_at","until_at","expires_at"],"hc_nav_hist_acl"=>["owner","recipient","from_at","until_at","expires_at"]] as $sTable=>$aCols) { $oDb->getQueryBuilder()->select(...$aCols)->from($sTable)->setMaxResults(1)->executeQuery()->closeCursor(); }' || die "Navigation DB schema verification failed."
 for item in $RUNTIME_ITEMS; do docker exec "$WEB_CONTAINER" sh -c "test -e '$TARGET_DIR/$item'" || die "Deployment verification failed: $item"; done
 
 hc_step_ok
@@ -311,14 +322,7 @@ hc_step_begin "Zaverecna kontrola souboru a kontejneru"
 # Overime shodu seznamu CSS/JS i verze v kazdem samostatnem kontejneru.
 for sContainer in "$WEB_CONTAINER" "$CRON_CONTAINER"; do
   [ -n "$sContainer" ] || continue
-  docker exec "$sContainer" sh -c 'set -eu
-    pRoot="$1"; sVersion="$2"
-    grep -F "<version>$sVersion</version>" "$pRoot/appinfo/info.xml" >/dev/null
-    for sExpected in css/style.css js/app.js js/core-lists-adapter.js js/tracks.js js/live-sampling.js js/live-location.js js/location-history.js js/family.js; do [ -f "$pRoot/$sExpected" ] || exit 1; done
-    for pAsset in "$pRoot/css/"*.css "$pRoot/js/"*.js; do
-      [ -f "$pAsset" ] || continue
-      case "$pAsset" in "$pRoot/css/style.css"|"$pRoot/js/app.js"|"$pRoot/js/core-lists-adapter.js"|"$pRoot/js/tracks.js"|"$pRoot/js/live-sampling.js"|"$pRoot/js/live-location.js"|"$pRoot/js/location-history.js"|"$pRoot/js/family.js") ;; *) echo "Unexpected asset: $pAsset"; exit 1;; esac
-    done' sh "$TARGET_DIR" "$SOURCE_VERSION" || die "Final verification failed in $sContainer."
+  docker exec "$sContainer" sh -c "$sAssetCheck" sh "$TARGET_DIR" "$SOURCE_VERSION" "$sAssets" || die "Final verification failed in $sContainer."
   hc_verify_runtime_hashes "$sContainer" "$TARGET_DIR" || die "Final SHA256 verification failed in $sContainer."
 done
 hc_step_ok

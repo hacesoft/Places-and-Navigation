@@ -142,7 +142,7 @@ https://github.com/hacesoft/Places-and-Navigation</description>
 **Вимоги:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
-    <version>1.7.6</version>
+    <version>1.8.12</version>
     <licence>AGPL-3.0-or-later</licence>
     <author homepage="https://github.com/hacesoft">hacesoft</author>
     <namespace>HcNavigation</namespace>
@@ -161,6 +161,7 @@ https://github.com/hacesoft/Places-and-Navigation</description>
         <nextcloud min-version="35" max-version="35"/>
     </dependencies>
     <background-jobs>
+        <job>OCA\HcNavigation\BackgroundJob\IndexPhotos</job>
         <job>OCA\HcNavigation\BackgroundJob\PurgeLiveLocation</job>
         <job>OCA\HcNavigation\BackgroundJob\PurgeLocationHistory</job>
     </background-jobs>
@@ -170,7 +171,7 @@ https://github.com/hacesoft/Places-and-Navigation</description>
             <namespace>HcNavigation</namespace>
             <route>hc_navigation.page.index</route>
             <order>30</order>
-            <icon>app.svg</icon>
+            <icon>app.png</icon>
         </navigation>
     </navigations>
 </info>

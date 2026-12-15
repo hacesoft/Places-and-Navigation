@@ -1,3 +1,11 @@
+/* 2026-12-15 / 1.8.9: volitelný zoom, časové meze médií a práce s cache. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-15 / 1.8.8: digitální přiblížení a měřítko. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-15 / 1.8.7: galerie viditelné oblasti. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-15 / 1.8.5: náhledy médií na mapě a průběžné seskupování. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-14 / 1.8.4: záložky, výběr více složek a živý stav. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-14 / 1.8.3: karty, volba složky a Dashboard. Předpony s text, n číslo, a pole, o objekt, h prvek, b logická hodnota, fn funkce. */
+/* 2026-12-14 / 1.8.1: filtrace a zobrazení fotografií a videí. Předpony s text, n číslo, a pole, o objekt, h prvek, b logická hodnota, fn funkce. */
+/* 2026-12-14 / 1.8.0: samostatná vrstva fotografií a její index. Předpony s text, n číslo, a pole, o objekt, h prvek či stream, b logická hodnota, fn funkce, m smíšený typ. */
 /* 2026-12-10 / 1.7.2: responzivní hlavičky, vodorovný posun porovnání a popisky osy grafu. CSS bez programových proměnných. */
 /* 2026-12-10 / 1.7.1: přepínač sdílení a kompaktní skupiny. */
 /* 2026-12-10 / 1.7.0: tabulka a mapové značky pro porovnání jízd. */
@@ -547,7 +555,7 @@
 #hc-navigation-app .hc-navigation-track-summary small{color:var(--color-text-maxcontrast,#777)}
 #hc-navigation-app .hc-navigation-track-totals{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin:0;align-items:start}
 #hc-navigation-app .hc-navigation-track-totals dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
-#hc-navigation-app .hc-navigation-track-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:0;align-items:stretch}
+#hc-navigation-app .hc-navigation-track-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;align-items:stretch}
 #hc-navigation-app .hc-navigation-track-stat-card{display:grid;gap:4px;min-width:0;padding:10px 12px;border:1px solid var(--color-border,#888);border-radius:10px;background:color-mix(in srgb,var(--color-main-background,#fff) 82%,transparent)}
 #hc-navigation-app .hc-navigation-track-stat-label{font-size:.85em;line-height:1.25;color:var(--color-text-maxcontrast,#777);white-space:normal;overflow-wrap:anywhere}
 #hc-navigation-app .hc-navigation-track-stat-value{margin:0;font-size:1.1em;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -892,3 +900,152 @@ body:has(#hc-navigation-app) .hc-shared-app-core-dialog__action{min-width:0;max-
 /* 2026-12-11 / 1.7.6: vlastní zdroj polohy nezávislý na stavové zprávě dlaždic. */
 #hc-navigation-app .hc-navigation-location-status:not([hidden]){position:absolute;bottom:62px;left:10px;z-index:81;max-width:calc(100% - 24px);padding:5px 9px;border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;background:color-mix(in srgb,var(--color-main-background) var(--hc-navigation-overlay-opacity),transparent);color:var(--color-main-text);box-shadow:0 2px 6px rgba(0,0,0,.18);font-size:12px;line-height:1.35;}
 #hc-navigation-app.hc-navigation-drawer-layout .hc-navigation-location-status:not([hidden]){left:max(8px,env(safe-area-inset-left));bottom:max(62px,calc(env(safe-area-inset-bottom) + 56px));}
+
+/* Fotografie nad mapou, ovládací prvky mapy zůstávají dostupné. */
+#hc-navigation-app .hc-navigation-photo-layer {position:absolute;inset:0;pointer-events:none;z-index:65;overflow:hidden}
+#hc-navigation-app .hc-navigation-photo-layer button {
+    position:absolute;pointer-events:auto;transform:translate(-50%,-50%);box-sizing:border-box;
+    display:grid;place-items:center;width:48px;height:48px;min-width:48px;min-height:48px;
+    background:#203548;color:white;border:0;border-radius:5px;padding:0;margin:0;
+    box-shadow:0 1px 5px #0007;overflow:visible;cursor:pointer;
+}
+#hc-navigation-app .hc-navigation-photo-layer button:is(:hover,:focus-visible) {
+    outline:2px solid #fff;box-shadow:0 0 0 4px #00689c;z-index:1;
+}
+#hc-navigation-app .hc-navigation-photo-layer button > * {pointer-events:none}
+#hc-navigation-app .hc-navigation-photo-layer img {
+    position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover;
+}
+#hc-navigation-app .hc-navigation-photo-layer .hc-navigation-photo-count,
+#hc-navigation-app .hc-navigation-photo-layer .hc-navigation-photo-play {
+    position:absolute;background:#006493;color:#fff;font:700 11px/16px system-ui,sans-serif;
+    padding:0 4px;border-radius:4px;box-shadow:0 1px 3px #0005;
+}
+#hc-navigation-app .hc-navigation-photo-count {top:0;left:0}
+#hc-navigation-app .hc-navigation-photo-play {bottom:0;right:0;background:#101820dc!important}
+#hc-navigation-app .hc-navigation-photo-layer [hidden] {display:none!important}
+#hc-navigation-photos,.hc-navigation-photo-config {display:grid;gap:8px;min-width:0;padding:8px}
+#hc-navigation-photos :is(input,select),.hc-navigation-photo-config input {display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+.hc-navigation-photo-config > div {display:flex;flex-wrap:wrap;gap:6px}
+.hc-navigation-photo-view {text-align:center;overflow-wrap:anywhere}
+.hc-navigation-photo-view img {display:block;margin:auto;max-width:100%;max-height:58dvh;object-fit:contain}
+.hc-navigation-photo-view a {margin:0 12px;text-decoration:underline}
+
+.hc-navigation-photo-view video {display:block;margin:auto;max-width:100%;width:100%;max-height:58dvh;object-fit:contain;background:#101115}
+.hc-navigation-photo-view [hidden] {display:none!important}
+
+/* 1.8.3 – volba kategorie a jeden aktivní panel */
+.hc-navigation-settings .hc-navigation-settings-category>summary,.hc-navigation-settings .hc-navigation-settings-category[hidden],.hc-navigation-settings #hc-navigation-settings-form-host[hidden] {display:none!important}
+.hc-navigation-settings .hc-navigation-settings-category>.hc-app-settings-group {border-top:0!important;padding:16px!important}
+#hc-navigation-app .hc-card-tools {display:flex;gap:2px;align-items:center;flex:none}
+#hc-navigation-app .hc-card-tools button {border:0;background:transparent;min-width:26px;width:26px;height:30px;min-height:30px;padding:0;line-height:1;font-size:17px;margin:0;color:var(--color-main-text)}
+#hc-navigation-app .hc-card-tools:not(.is-open) button:not(.hc-card-handle){display:none}
+#hc-navigation-app .hc-card-tools .hc-card-handle {cursor:grab;touch-action:none;opacity:.72}
+#hc-navigation-app .hc-card-tools button:is(:hover,:focus-visible) {background:var(--color-background-hover);opacity:1}
+#hc-navigation-app .hc-card-target>summary {box-shadow:inset 0 0 0 2px var(--color-primary-element)}
+/* Záložky po vzoru Rodokmenu, panely médií vedle sebe. */
+.hc-navigation-settings .hc-navigation-settings-tabs.hc-nav-cards {display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--color-border);padding-bottom:10px}
+.hc-navigation-settings .hc-navigation-settings-tabs.hc-nav-cards button {flex:0 0 auto;min-height:34px;height:auto;padding:6px 11px;border:0;border-radius:5px!important;white-space:normal;font-size:14px;font-weight:600;line-height:1.35}
+.hc-navigation-settings .hc-navigation-settings-tabs.hc-nav-cards button:not(.active){background:var(--color-primary-element-light,var(--color-background-hover));color:var(--color-primary-element-light-text,var(--color-main-text))}
+.hc-navigation-settings .hc-navigation-settings-category:has(.hc-navigation-photo-config){background:none;border:0}
+.hc-navigation-settings .hc-navigation-settings-category>.hc-app-settings-group:has(.hc-navigation-photo-config){padding:0!important;background:none;display:block}
+.hc-navigation-settings .hc-navigation-photo-config {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px;padding:0;align-items:start}
+.hc-navigation-photo-config>section {display:grid;gap:10px;min-width:0;border:1px solid var(--color-border);border-radius:8px;padding:14px;background:var(--color-main-background)}
+.hc-navigation-photo-config>section[hidden],.hc-navigation-photo-config output:empty,.hc-navigation-photo-config small:empty{display:none!important}
+.hc-navigation-photo-config>section:nth-child(3),.hc-navigation-photo-config>output{grid-column:1/-1}
+.hc-navigation-photo-config>section:nth-child(3)>div{display:flex;flex-wrap:wrap;gap:6px}
+.hc-navigation-photo-config h3 {font-size:15px;font-weight:650;margin:0}
+.hc-navigation-photo-config article {display:grid;gap:5px;margin:9px 0;padding:10px;border-radius:7px;background:var(--color-background-hover);overflow-wrap:anywhere}
+.hc-navigation-photo-config progress {width:100%;height:10px;accent-color:var(--color-primary-element)}
+.hc-navigation-photo-config .hc-source-line,.hc-media-browser :is(aside,section>div)>div{display:flex;align-items:center;gap:5px;min-width:0}
+.hc-source-line button:first-child,.hc-media-browser aside button:first-child,.hc-media-browser section>div button {flex:1;justify-content:start;text-align:start;white-space:normal;overflow-wrap:anywhere;height:auto;min-width:0}
+.hc-navigation-photo-config .hc-media-browser {box-sizing:border-box;width:min(860px,95vw);max-width:95vw;max-height:92dvh;background:var(--color-main-background);color:var(--color-main-text);border:1px solid var(--color-border);border-radius:14px;padding:16px;margin:auto;overflow:auto;box-shadow:0 16px 70px #0005}
+.hc-media-browser::backdrop {background:#0008}
+.hc-media-browser header,.hc-media-browser footer,.hc-media-browser nav {display:flex;align-items:center;gap:5px;flex-wrap:wrap;position:static;width:auto;height:auto;min-width:0;background:transparent}
+.hc-media-browser header {margin-block:12px}
+.hc-media-browser nav {flex:1;flex-wrap:nowrap;overflow-x:auto;border:1px solid var(--color-border);border-radius:8px;padding:2px}
+.hc-media-browser nav button{white-space:nowrap;flex:none}
+.hc-media-browser header input[type=search]{flex:0 1 190px}
+.hc-media-browser section {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);height:clamp(170px,42dvh,430px);border:1px solid var(--color-border);border-radius:8px;overflow:hidden}
+.hc-media-browser section>:is(div,aside){overflow:auto;min-width:0;padding:8px}
+.hc-media-browser aside {background:var(--color-background-hover);border-inline-end:1px solid var(--color-border)}
+.hc-media-browser section button{background:transparent;border:0;min-height:36px}
+.hc-media-browser section button:hover{background:var(--color-primary-element-light,var(--color-background-hover))}
+.hc-navigation-photo-config .hc-media-browser input[type=checkbox]{width:19px;height:19px;flex:none;appearance:auto;accent-color:var(--color-primary-element)}
+.hc-media-browser footer{justify-content:end;margin-top:12px}
+.hc-media-browser footer button:first-child{margin-inline-end:auto}
+@media(max-width:640px){
+ .hc-media-browser header input[type=search]{flex-basis:100%}
+ .hc-media-browser section{grid-template-columns:minmax(0,1fr);grid-template-rows:30% 70%;height:42dvh}
+ .hc-media-browser footer button{white-space:normal;height:auto}
+ .hc-navigation-settings .hc-navigation-settings-tabs.hc-nav-cards button{font-size:13px;padding:5px 8px}
+}
+
+.hc-navigation-settings .hc-navigation-settings-list,.hc-navigation-settings .hc-settings-pair{grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr))!important;align-items:start;gap:12px!important}
+.hc-navigation-settings .hc-settings-pair>.hc-navigation-actions{grid-column:1/-1}
+.hc-navigation-settings .hc-navigation-settings-category h3{display:block;font-size:15px;font-weight:650;margin:0 0 8px}
+.hc-navigation-settings .hc-navigation-settings-category>.hc-app-settings-group{min-width:0}
+
+/* Fotografie ve viditelné části mapy. Rozhoduje prostor vedle levého menu. */
+#hc-navigation-app .hc-navigation-main.hc-navigation-media-open {flex-direction:row}
+#hc-navigation-app .hc-navigation-media-open > .hc-navigation-map {flex:1 1 0;width:auto}
+#hc-navigation-app .hc-navigation-media-pane {
+    box-sizing:border-box;display:flex;flex-direction:column;flex:0 0 min(40%,680px);
+    min-height:0;min-width:0;background:var(--color-main-background,#17191c);
+    color:var(--color-main-text,#fff);border-inline-start:1px solid var(--color-border,#7775);
+}
+#hc-navigation-app .hc-navigation-media-pane[hidden],
+#hc-navigation-app .hc-navigation-media-ear[hidden],
+#hc-navigation-app .hc-navigation-media-next[hidden] {display:none!important}
+#hc-navigation-app .hc-navigation-media-bar {
+    display:flex;align-items:center;gap:6px;min-height:44px;padding:2px 6px 2px 12px;
+    border-bottom:1px solid var(--color-border,#7775);
+}
+#hc-navigation-app .hc-navigation-media-bar strong {flex:1;text-align:center;font-size:14px;overflow-wrap:anywhere}
+#hc-navigation-app .hc-navigation-media-bar button {font-size:23px;width:40px;height:40px;padding:0;background:transparent;border:none}
+#hc-navigation-app .hc-navigation-media-ear {
+    position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:75;
+    width:39px;height:56px;padding:0;border-radius:12px 0 0 12px;font-size:19px;
+    background:var(--color-main-background,#fff);box-shadow:0 2px 9px #0004;
+}
+#hc-navigation-app .hc-navigation-media-grid {
+    flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,48%),1fr));
+    grid-auto-rows:max-content;align-content:start;gap:3px;padding:0 6px 10px;
+}
+#hc-navigation-app .hc-navigation-media-grid > :is(h3,p,.hc-navigation-media-next) {grid-column:1/-1}
+#hc-navigation-app .hc-navigation-media-grid h3 {margin:0;padding:10px 4px 5px;font-size:14px;font-weight:600}
+#hc-navigation-app .hc-navigation-media-grid p {text-align:center;padding:18px 4px}
+#hc-navigation-app .hc-navigation-media-grid button.hc-navigation-media-tile {
+    position:relative;display:grid;place-items:center;min-width:0;width:100%;height:auto;
+    padding:0;margin:0;aspect-ratio:4/3;overflow:hidden;border:0;border-radius:3px;background:#243342;color:white;
+}
+#hc-navigation-app .hc-navigation-media-tile img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#hc-navigation-app .hc-navigation-media-tile span:last-child {
+    position:absolute;bottom:0;left:0;right:0;text-align:left;overflow:hidden;white-space:nowrap;
+    text-overflow:ellipsis;padding:18px 6px 5px;background:linear-gradient(transparent,#000c);font:500 11px/16px system-ui,sans-serif;
+}
+#hc-navigation-app .hc-navigation-media-tile:is(:hover,:focus-visible) {outline:3px solid var(--color-primary-element,#168bd0);outline-offset:-3px}
+#hc-navigation-app .hc-navigation-main.hc-navigation-media-open.hc-navigation-media-narrow {flex-direction:column}
+#hc-navigation-app .hc-navigation-main.hc-navigation-media-open.hc-navigation-media-narrow > .hc-navigation-media-pane {flex-basis:40%;border:0;border-top:1px solid var(--color-border,#7775)}
+
+#hc-navigation-app .hc-navigation-scale {
+    position:absolute;right:9px;bottom:max(28px,calc(env(safe-area-inset-bottom) + 22px));
+    z-index:69;pointer-events:none;box-sizing:border-box;white-space:nowrap;
+    background:rgba(255,255,255,.9);color:#152734;text-align:center;
+    font:600 11px/16px system-ui,sans-serif;border:2px solid currentColor;border-top:0;
+    box-shadow:0 0 0 1px #fff9;border-radius:2px;
+}
+#hc-navigation-app .hc-navigation-tiles img {max-height:none}
+#hc-navigation-app .hc-navigation-map .hc-navigation-map-status {max-width:calc(100% - 130px)}
+
+#hc-navigation-photos .hc-navigation-period:not([hidden]) {display:grid;gap:10px;min-width:0}
+#hc-navigation-photos .hc-navigation-period label {display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+#hc-navigation-photos .hc-navigation-period strong {margin-inline-start:auto;font-size:13px;font-variant-numeric:tabular-nums}
+#hc-navigation-photos .hc-navigation-period input[type=range] {flex-basis:100%;height:24px;min-height:24px;padding:0;margin:0;accent-color:var(--color-primary-element)}
+#hc-navigation-photos .hc-navigation-period input[type=checkbox] {width:18px;height:18px;min-height:0;margin:0 4px 0 0}
+#hc-navigation-photos .hc-navigation-period small:empty {display:none}
+#hc-navigation-photos .hc-navigation-period details {border:1px solid var(--color-border,#8886);border-radius:8px;min-width:0;padding:6px 8px}
+#hc-navigation-photos .hc-navigation-period details summary {display:list-item;cursor:pointer;font-weight:600;line-height:28px}
+#hc-navigation-photos .hc-navigation-period details label {margin-top:7px}
+#hc-navigation-photos .hc-navigation-period input[type=datetime-local] {flex-basis:100%;font-size:13px}

@@ -1,5 +1,57 @@
 # Changelog
 
+## 1.8.12 (2026-12-15)
+
+- The native photo migration declares table names explicitly so Publisher can reconcile them with the database in CP21. Table, column and index definitions remain unchanged.
+
+## 1.8.11 (2026-12-15)
+
+- Indexing progress shows total supported photos, photos with indexed GPS coordinates and their percentage. Videos are excluded.
+
+## 1.8.10 (2026-12-15)
+
+- Photos and videos restore the last view in the current browser. The photo settings also offer a hidden startup mode.
+
+## 1.8.9 (2026-12-15)
+
+- Settings → Map appearance now lets you disable digital zoom (on by default), limiting zoom to 19. Date range adds sliders, single-day browsing and a calendar with time input. Map tiles and complete views are reused temporarily. Gallery previews load on demand and subsequent requests fetch larger pages.
+
+## 1.8.8 (2026-12-15)
+
+- All layers now support zoom 22 with a scale bar at bottom right. Levels 20–22 magnify level 19 tiles by 2×, 4× and 8× without adding imagery detail. Tracks, places and photos follow the display zoom. Default zoom can be saved from 2 to 22.
+
+## 1.8.7 (2026-12-15)
+
+- Browse photos and videos from the visible map by date in a right-hand panel. It moves below the map when the available workspace is 720 px wide or less.
+
+## 1.8.6 (2026-12-15)
+
+- Click grouped thumbnails to zoom in at overview scales. Small pans reuse verified points from the surrounding area.
+
+## 1.8.5 (2026-12-15)
+
+- Map thumbnails show group counts. Zoom in to separate nearby locations or click to open the gallery at the pictured item. Each view loads progressively up to 5,000 records.
+
+## 1.8.4 (2026-12-14)
+
+- Compact settings tabs, multiple Nextcloud folders and individual indexing progress. Starting the index runs a short first batch and the scheduler continues. [Guide and status indicators](docs/en/PHOTOS.md)
+
+## 1.8.3 (2026-12-14)
+
+- Settings now use cards. In Photos and videos click the folder field, select a directory and save. Subfolders are included. Drag the ⠿ handle or click it to reveal arrows. The account stores the sidebar order. The Nextcloud menu uses a color icon. Add the Places & Navigation widget via Customize on the Dashboard to open any of the four sections directly.
+
+## 1.8.2 (2026-12-14)
+
+- The installer checks photos.js in the source, staging directory and both web and cron containers. It also verifies the media index tables.
+
+## 1.8.1 (2026-12-14)
+
+- The Photos and videos layer adds support for more image formats and geotagged videos, a media type filter and a video player. [Supported formats and upgrade guide](docs/en/PHOTOS.md)
+
+## 1.8.0 (2026-12-14)
+
+- Independent GPS photo layer for JPEG files with clustered previews and filters for subfolders, dates and ride times. Administrators control batch indexing in Settings. [Guide and API](docs/en/PHOTOS.md)
+
 ## 1.7.6 (2026-12-11)
 
 - Sharing state belongs to the account. Each browser explicitly authorizes itself in Settings → My devices; up to 16 sources, with revocation. Login alone does not grant GPS access.

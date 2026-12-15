@@ -1,4 +1,8 @@
 <?php
+/* 2026-12-15 / 1.8.10: předvolba zobrazení fotografií po otevření. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-15 / 1.8.9: volitelný zoom, časové meze médií a práce s cache. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-15 / 1.8.8: digitální přiblížení a měřítko. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
+/* 2026-12-14 / 1.8.3: karty, volba složky a Dashboard. Předpony s text, n číslo, a pole, o objekt, h prvek, b logická hodnota, fn funkce. */
 /* 2026-12-10 / 1.7.1: uživatelské volby zobrazení poloh a dobrovolného záznamu při sdílení. */
 /* 2026-12-06 / 1.1.15: validace společných předvoleb grafů. */
 /* 2026-12-06 / 1.1.13: procentuální rozměry karty, oddělené klíče pro bezpečný převod.
@@ -16,6 +20,27 @@ class SettingsService {
     public const NAMESPACE = 'hc_navigation';
     public function __construct(private IConfig $config, private IUserSession $userSession, private IL10N $l) {}
     private function uid(): string { return $this->userSession->getUser()?->getUID() ?? ''; }
+    private const CARDS=['places','tracks','photos','people'];
+
+    /** Zkontroluje seznam klíčů a vrátí pravdu pouze pro úplnou permutaci čtyř karet. Bez zápisu. */
+    private function validOrder(array $aOrder): bool {
+        return array_is_list($aOrder) && count($aOrder)===4 && count(array_filter($aOrder,'is_string'))===4
+            && !array_diff(self::CARDS,$aOrder);
+    }
+
+    /** Bez vstupu načte pořadí karet účtu, při chybě vrátí výchozí hodnotu. */
+    public function order(): array {
+        $aOrder=explode(',',$this->config->getUserValue($this->uid(),Application::APP_ID,'card_order',''));
+        return $this->validOrder($aOrder)?$aOrder:self::CARDS;
+    }
+
+    /** Uloží ověřené pořadí do předvoleb účtu a vrátí uložený seznam. */
+    public function saveOrder(array $aOrder): array {
+        if (!$this->validOrder($aOrder)) throw new \InvalidArgumentException();
+        $this->config->setUserValue($this->uid(),Application::APP_ID,'card_order',implode(',',$aOrder));
+        return $aOrder;
+    }
+
     private function nullableNumber(string $key): ?float {
         $value = $this->config->getUserValue($this->uid(), Application::APP_ID, $key, '');
         return $value !== '' && is_numeric($value) ? (float)$value : null;
@@ -23,7 +48,10 @@ class SettingsService {
     /** Načte nastavení přihlášeného uživatele; vrátí pole bez zápisu. */
     public function load(): array {
         return [
+            'cardOrder' => $this->order(),
             'mapLayer' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'map_layer', 'osm'),
+            'photoStartup' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'photo_startup', 'last'),
+            'digitalZoom' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'digital_zoom', '1')==='1',
             'defaultZoom' => (int)$this->config->getUserValue($this->uid(), Application::APP_ID, 'default_zoom', '14'),
             'navigationProvider' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'navigation_provider', 'ask'),
             'defaultTravelMode' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'default_travel_mode', 'walking'),
@@ -47,6 +75,8 @@ class SettingsService {
             'lastLocatedAt' => $this->nullableNumber('last_located_at'),
         ];
     }
+
+    //** -------------------------------------------------------------------
     /** Validuje dodané preference, zapíše pouze platné hodnoty a vrátí výsledné nastavení uživatele. */
     public function validateAndSave(array $aValues): array {
         $sMapLayer = (string)($aValues['mapLayer'] ?? 'osm');
@@ -59,10 +89,16 @@ class SettingsService {
         if (!in_array($sMapLayer, ['osm','cyclosm','topo','satelliteLabels','satellite'], true)) $sMapLayer = 'osm';
         if (!in_array($sProvider, ['ask','mapy','google','custom'], true)) $sProvider = 'ask';
         if (!in_array($sMode, ['walking','bicycling','driving'], true)) $sMode = 'walking';
-        $nDefaultZoom = max(2, min(19, $nDefaultZoom));
+        $bDigital=is_bool($aValues['digitalZoom']??null)?$aValues['digitalZoom']:
+            $this->config->getUserValue($this->uid(),Application::APP_ID,'digital_zoom','1')==='1';
+        $nDefaultZoom = max(2, min($bDigital?22:19, $nDefaultZoom));
         if ($sCustomUrl !== '' && !preg_match('#^https?://#i', $sCustomUrl)) throw new \InvalidArgumentException($this->l->t('Custom navigation URL must start with http:// or https://.'));
         $sUid = $this->uid();
-        foreach (['recordWhileSharing'=>'record_while_sharing','showSharedLocations'=>'show_shared_locations'] as $sField=>$sKey) if (isset($aValues[$sField]) && is_bool($aValues[$sField])) $this->config->setUserValue($sUid, Application::APP_ID, $sKey, $aValues[$sField] ? '1' : '0');
+        $sPhotoStartup = $aValues['photoStartup'] ?? null;
+        if (in_array($sPhotoStartup, ['last', 'hidden'], true)) {
+            $this->config->setUserValue($sUid, Application::APP_ID, 'photo_startup', $sPhotoStartup);
+        }
+        foreach (['digitalZoom'=>'digital_zoom','recordWhileSharing'=>'record_while_sharing','showSharedLocations'=>'show_shared_locations'] as $sField=>$sKey) if (isset($aValues[$sField]) && is_bool($aValues[$sField])) $this->config->setUserValue($sUid, Application::APP_ID, $sKey, $aValues[$sField] ? '1' : '0');
         foreach (['trackCardWidthPercent'=>['track_card_width_percent',25,100],'trackCardHeightPercent'=>['track_card_height_percent',20,100],'trackCardWidth'=>['track_card_width',240,1100],'trackCardHeight'=>['track_card_height',180,900],'trackCardOpacity'=>['track_card_opacity',45,100]] as $sField=>$aBounds) {
             if (isset($aValues[$sField]) && is_numeric($aValues[$sField])) $this->config->setUserValue($sUid, Application::APP_ID, $aBounds[0], (string)max($aBounds[1], min($aBounds[2], (int)$aValues[$sField])));
         }

@@ -1,4 +1,5 @@
 <?php
+/* 2026-12-14 / 1.8.0: samostatná vrstva fotografií a její index. Předpony s text, n číslo, a pole, o objekt, h prvek či stream, b logická hodnota, fn funkce, m smíšený typ. */
 /* 2026-12-03 / 1.0.1: Stálé názvy zdrojů a aktuální závislost Core. Maďarská notace: h = DOM prvek, o = objekt, s = řetězec, b = bool, a = pole, fn = funkce. */
 
 
@@ -20,6 +21,7 @@ Util::addScript('hc_navigation', 'live-location');
 Util::addScript('hc_navigation', 'location-history');
 // 2026-12-08 / 1.5.0: rodinné členství před hlavním skriptem.
 Util::addScript('hc_navigation', 'family');
+Util::addScript('hc_navigation', 'photos');
 Util::addScript('hc_navigation', 'app');
 ?>
 <div

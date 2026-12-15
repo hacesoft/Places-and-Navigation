@@ -1,0 +1,34 @@
+/* 2026-12-14 / 1.8.3: Originální barevná ikona Navigace v navigaci a Dashboardu.
+ * Bez lokálních programových proměnných. Selektory omezeny na ID/cestu Navigace.
+ * 1.8.3: Pouze styl skutečné navigace; žádné vkládání IMG do odkazů Navigace.
+ */
+.app-menu__current-app-icon:has(> .app-menu__current-app-glyph[style*="/hc_navigation/"]) {
+    mask: none !important; -webkit-mask: none !important; filter: none !important;
+}
+.app-menu__current-app-glyph[style*="/hc_navigation/"],
+.app-item:is([href$="/apps/hc_navigation"], [href*="/apps/hc_navigation/"], [href*="/apps/hc_navigation?"]) .app-icon__img,
+.icon-hc-navigation-dashboard {
+    mask: none !important; -webkit-mask: none !important; filter: none !important; opacity: 1 !important;
+    background: transparent url('../img/app.png') center / contain no-repeat !important;
+}
+/* Alternativní postranní menu: zachovat původní odkaz i popisek. */
+:is(#side-menu, .side-menu, .side-menu-apps, .side-menu-app, #appmenu, #app-menu, #nc-sidebar, .nc-sidebar, nav, [role="navigation"])
+a:is([href$="/apps/hc_navigation"], [href$="/apps/hc_navigation/"]):not(:is(#hc-navigation-root *, #hc-navigation-app *, .hc-navigation-widget-root *, .hc-navigation-widget-row, .hc-navigation-widget-open)):not(:has(.app-icon__img))::before {
+    content: "🧭"; display:inline-grid; place-items:center; flex:0 0 20px; width:20px; height:20px; margin-inline-end:8px;
+    background:none!important; font:18px/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+    mask: none !important; -webkit-mask: none !important; filter: none !important; vertical-align: middle;
+}
+:is(#side-menu, .side-menu, .side-menu-apps, .side-menu-app, #appmenu, #app-menu, #nc-sidebar, .nc-sidebar, nav, [role="navigation"])
+a:is([href$="/apps/hc_navigation"], [href$="/apps/hc_navigation/"]):not(:is(#hc-navigation-root *, #hc-navigation-app *, .hc-navigation-widget-root *, .hc-navigation-widget-row, .hc-navigation-widget-open)):not(:has(.app-icon__img)) :is(img, .side-menu-app-icon, .app-menu-entry__icon) {
+    display: none !important;
+}
+/* Výběr widgetu může renderovat IMG místo getIconClass(). */
+.panel-hc_navigation label:has(> img)::before {
+    content: ""; display: inline-block; flex: 0 0 32px; width: 32px; height: 32px;
+    background: transparent url('../img/app.png') center / contain no-repeat !important;
+    mask: none !important; -webkit-mask: none !important; filter: none !important;
+}
+.panel-hc_navigation label > img { display: none !important; }
+.hc-navigation-widget {display:grid;gap:8px;padding:8px}
+.hc-navigation-widget a {padding:12px;border-radius:12px;background:var(--color-background-hover);color:var(--color-main-text);font-weight:600;overflow-wrap:anywhere}
+.hc-navigation-widget a:is(:hover,:focus-visible) {background:var(--color-primary-element-light);outline:2px solid var(--color-primary-element)}

@@ -1,3 +1,4 @@
+/* 2026-12-14 / 1.8.0: samostatná vrstva fotografií a její index. Předpony s text, n číslo, a pole, o objekt, h prvek či stream, b logická hodnota, fn funkce, m smíšený typ. */
 /* 2026-12-10 / 1.7.3: společná volba přerušení mapy, grafů a výběru; originály beze změny. */
 /* 2026-12-10 / 1.7.1: oddělené GPS mezery, přiblížení výřezu a porovnání více jízd.
  * 2026-12-10 / 1.7.0: porovnání dvou jízd a jejich vzorků podle vzdálenosti. */
@@ -774,6 +775,17 @@ window.HcNavigationTracks = function (oOptions) {
  }
  /** Odstraní panel a vrstvu, uvolní data a zruší budoucí dokončení importu. */
  function destroy(){bDestroyed=true;fnDisposeGraphs();closeTools();document.removeEventListener('pointerdown',onToolsOutside,true);document.removeEventListener('keydown',onToolsKey,true);document.removeEventListener('scroll',onToolsLayout,true);window.removeEventListener('resize',onToolsLayout);window.visualViewport?.removeEventListener('resize',onToolsLayout);window.visualViewport?.removeEventListener('scroll',onToolsLayout);if(nFlashFrame)cancelAnimationFrame(nFlashFrame);nFlashFrame=0;nFlashStart=null;aEntries.length=0;oFocused=null;oSelected=null;oCursor=null;hInput.onchange=null;oResize.disconnect();hCanvas.remove();hCursor.remove();for(const hMarker of aCompareMarkers)hMarker.remove();hDetails.remove();aCompared=null;aComparePoints=[];hHost.replaceChildren();}
- return {render,pick,destroy,settingsContent,openImport,canImport,exportSelected,canCompare,compareSelected,preferences:()=>({trackCardWidthPercent:oCardPrefs.widthPercent,trackCardHeightPercent:oCardPrefs.heightPercent,trackCardOpacity:oCardPrefs.opacity,trackChartAxis:oCardPrefs.axis,trackChartLayout:oCardPrefs.layout,trackChartShowBreaks:oCardPrefs.showBreaks,trackChartHistogram:oCardPrefs.histogram})};
+ /** Bez vstupu vrátí meze času aktivní jízdy v ms nebo null. Fotografie k jízdě neukládá. */
+ function photoRange(){
+  if(!oSelected)return null;
+  if(oSelected.photoRange!==undefined)return oSelected.photoRange;
+  let nFrom=Infinity,nTo=-Infinity;
+  for(const oSample of oSelected.stats.profile){
+   const nTime=oSample.point.time;
+   if(Number.isFinite(nTime)){nFrom=Math.min(nTime,nFrom);nTo=Math.max(nTime,nTo);}
+  }
+  return oSelected.photoRange=nFrom<=nTo?[nFrom,nTo]:null;
+ }
+ return {photoRange,render,pick,destroy,settingsContent,openImport,canImport,exportSelected,canCompare,compareSelected,preferences:()=>({trackCardWidthPercent:oCardPrefs.widthPercent,trackCardHeightPercent:oCardPrefs.heightPercent,trackCardOpacity:oCardPrefs.opacity,trackChartAxis:oCardPrefs.axis,trackChartLayout:oCardPrefs.layout,trackChartShowBreaks:oCardPrefs.showBreaks,trackChartHistogram:oCardPrefs.histogram})};
 };
 })();

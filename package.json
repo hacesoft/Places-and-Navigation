@@ -1,0 +1,12 @@
+{
+  "name": "hc_navigation-hds-checks",
+  "private": true,
+  "version": "1.8.12",
+  "description": "Local project preflight; Publisher is responsible for release verification.",
+  "scripts": {
+    "test": "python3 tests/hds_smoke.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

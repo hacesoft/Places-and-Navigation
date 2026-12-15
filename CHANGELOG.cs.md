@@ -1,5 +1,57 @@
 # Přehled změn
 
+## 1.8.12 (2026-12-15)
+
+- Nativní migrace fotografií uvádí názvy tabulek přímo, aby je Publisher mohl při kontrole CP21 porovnat s databází. Tabulky, sloupce a indexy mají stejnou definici.
+
+## 1.8.11 (2026-12-15)
+
+- Pod průběhem indexace je součet podporovaných fotografií, počet s GPS v indexu a jejich procentní podíl. Videa se nezapočítávají.
+
+## 1.8.10 (2026-12-15)
+
+- Fotografie a videa po otevření obnoví poslední zobrazení v aktuálním prohlížeči. V nastavení fotografie lze zvolit start se skrytou vrstvou.
+
+## 1.8.9 (2026-12-15)
+
+- Nastavení → Vzhled mapy umožňuje vypnout digitální přiblížení (výchozí zapnuto). Vypnutí omezí mapu na úroveň 19. Časové období nabízí posuvníky, režim jednoho dne a kalendář s časem. Dočasná paměť dlaždic a úplných výřezů, postupné načítání náhledů a větší navazující stránky médií.
+
+## 1.8.8 (2026-12-15)
+
+- Přiblížení všech vrstev až na úroveň 22 a měřítko v pravém dolním rohu. Úrovně 20–22 zvětší podklad úrovně 19 dvakrát, čtyřikrát nebo osmkrát bez nových mapových detailů. Trasy, místa a fotografie používají aktuální měřítko. Výchozí přiblížení lze uložit v rozsahu 2–22.
+
+## 1.8.7 (2026-12-15)
+
+- Fotografie a videa z viditelné části mapy se zobrazují podle data vpravo vedle mapy. Při šířce mapového prostoru do 720 px se panel zobrazí dole.
+
+## 1.8.6 (2026-12-15)
+
+- Kliknutí na skupinu při oddálení přiblíží mapu. Při drobném posunu se znovu využijí ověřené body z okolí výřezu.
+
+## 1.8.5 (2026-12-15)
+
+- Náhledy přímo na mapě s počtem v rohu. Přiblížení rozdělí blízká místa, kliknutí otevře galerii na zobrazeném snímku. Výřez se načítá postupně až do 5 000 záznamů.
+
+## 1.8.4 (2026-12-14)
+
+- Kompaktní záložky nastavení, výběr více složek v Nextcloudu a samostatný průběh indexace každého zdroje. Spustit indexaci zahájí krátkou dávku, další práci přebírá plánovač. [Návod a vysvětlení ukazatelů](docs/cz/PHOTOS.md)
+
+## 1.8.3 (2026-12-14)
+
+- Nastavení je rozdělené do karet. V části Fotografie a videa klikněte na pole složky, vyberte adresář a uložte nastavení. Zdroj zahrnuje i podsložky. Pořadí čtyř karet vlevo změníte přetažením úchytu ⠿ nebo kliknutím na něj a výběrem šipky. Pořadí se ukládá k účtu. V nabídce Nextcloudu je barevná ikona. Na Dashboardu lze přes Přizpůsobit přidat widget Místa & navigace se zkratkami na všechny čtyři karty.
+
+## 1.8.2 (2026-12-14)
+
+- Instalátor kontroluje photos.js ve zdrojích, pracovní kopii i v kontejnerech web a cron. Ověřuje také tabulky indexu médií.
+
+## 1.8.1 (2026-12-14)
+
+- Vrstva Fotografie a videa podporuje více obrazových formátů i videa s uloženou polohou. Přibyl filtr typu média a přehrávač. [Podporované formáty a postup aktualizace](docs/cz/PHOTOS.md)
+
+## 1.8.0 (2026-12-14)
+
+- Samostatná vrstva fotografií JPEG s GPS, skupinami náhledů a filtrem podle podsložky, období nebo času jízdy. Správce ovládá dávkovou indexaci v nastavení. [Návod a API](docs/cz/PHOTOS.md)
+
 ## 1.7.6 (2026-12-11)
 
 - Stav sdílení patří účtu. Každý prohlížeč je výslovně povolen v Nastavení → Moje zařízení; až 16 zdrojů, s možností odvolání. Přihlášení samotné GPS přístup neuděluje.
