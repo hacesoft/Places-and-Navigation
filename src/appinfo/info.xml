@@ -38,7 +38,7 @@ Import GPX, FIT and ZIP, keep a private track archive, share rides, view charts 
 
 ## Requirements
 - Nextcloud 35 and PHP 8.3 or newer
-- Hacesoft Shared App Core 0.31.6 or newer, installed and enabled
+- Hacesoft Shared App Core 0.31.7 or newer, installed and enabled
 
 ## Documentation
 https://github.com/hacesoft/Places-and-Navigation</description>
@@ -57,7 +57,7 @@ Importujte GPX, FIT a ZIP, uchovávejte soukromý archiv tras, sdílejte jízdy,
 
 ## Požadavky
 - Nextcloud 35 a PHP 8.3 nebo novější
-- Hacesoft Shared App Core 0.31.6 nebo novější
+- Hacesoft Shared App Core 0.31.7 nebo novější
 
 ## Dokumentace
 https://github.com/hacesoft/Places-and-Navigation</description>
@@ -67,7 +67,7 @@ Verwalten Sie Lieblingsorte und verschachtelte Listen in Nextcloud. Suche, Stand
 
 GPX, FIT und ZIP importieren, Strecken privat archivieren, Fahrten teilen, Diagramme anzeigen und ausgewählte Originale exportieren.
 
-**Voraussetzungen:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
+**Voraussetzungen:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.7+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
     <description lang="es"># Places &amp; Navigation
@@ -76,7 +76,7 @@ Organiza lugares favoritos y listas anidadas en Nextcloud. Búsqueda, ubicación
 
 Importa GPX, FIT y ZIP, conserva un archivo privado de rutas, comparte actividades, visualiza gráficos y exporta originales seleccionados.
 
-**Requisitos:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
+**Requisitos:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.7+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
     <description lang="fr"># Places &amp; Navigation
@@ -85,7 +85,7 @@ Gérez les lieux favoris et listes imbriquées dans Nextcloud. Recherche, géolo
 
 Importez GPX, FIT et ZIP, conservez vos parcours dans une archive privée, partagez vos activités, consultez les graphiques et exportez les originaux sélectionnés.
 
-**Prérequis:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
+**Prérequis:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.7+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
     <description lang="it"># Places &amp; Navigation
@@ -94,7 +94,7 @@ Gestisci luoghi preferiti ed elenchi annidati in Nextcloud. Ricerca, posizione d
 
 Importa GPX, FIT e ZIP, conserva un archivio privato di percorsi, condividi le attività, visualizza grafici ed esporta gli originali selezionati.
 
-**Requisiti:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
+**Requisiti:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.7+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
     <description lang="nl"># Places &amp; Navigation
@@ -103,7 +103,7 @@ Beheer favoriete plaatsen en geneste lijsten in Nextcloud. Zoeken, apparaatlocat
 
 Importeer GPX, FIT en ZIP, bewaar een privéarchief van routes, deel ritten, bekijk grafieken en exporteer geselecteerde originelen.
 
-**Vereisten:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
+**Vereisten:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.7+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
     <description lang="pl"># Places &amp; Navigation
@@ -112,7 +112,7 @@ Zarządzaj ulubionymi miejscami i zagnieżdżonymi listami w Nextcloud. Wyszukiw
 
 Importuj GPX, FIT i ZIP, przechowuj prywatne archiwum tras, udostępniaj przejazdy, przeglądaj wykresy i eksportuj wybrane oryginały.
 
-**Wymagania:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
+**Wymagania:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.7+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
     <description lang="pt"># Places &amp; Navigation
@@ -121,7 +121,7 @@ Gira locais favoritos e listas hierárquicas no Nextcloud. Pesquisa, localizaç�
 
 Importe GPX, FIT e ZIP, mantenha um arquivo privado de percursos, partilhe atividades, consulte gráficos e exporte os originais selecionados.
 
-**Requisitos:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
+**Requisitos:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.7+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
     <description lang="sk"># Places &amp; Navigation
@@ -130,7 +130,7 @@ Spravujte obľúbené miesta a vnorené zoznamy v Nextcloude. Vyhľadávanie, po
 
 Importujte GPX, FIT a ZIP, uchovávajte súkromný archív trás, zdieľajte jazdy, zobrazujte grafy a exportujte vybrané originály.
 
-**Požiadavky:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
+**Požiadavky:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.7+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
     <description lang="uk"># Places &amp; Navigation
@@ -139,10 +139,10 @@ https://github.com/hacesoft/Places-and-Navigation</description>
 
 Імпортуйте GPX, FIT і ZIP, зберігайте приватний архів маршрутів, діліться поїздками, переглядайте графіки та експортуйте вибрані оригінали.
 
-**Вимоги:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.6+.
+**Вимоги:** Nextcloud 35; PHP 8.3+; HC Shared App Core 0.31.7+.
 
 https://github.com/hacesoft/Places-and-Navigation</description>
-    <version>1.8.12</version>
+    <version>1.8.17</version>
     <licence>AGPL-3.0-or-later</licence>
     <author homepage="https://github.com/hacesoft">hacesoft</author>
     <namespace>HcNavigation</namespace>

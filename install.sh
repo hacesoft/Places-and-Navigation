@@ -155,7 +155,7 @@ CORE_ID="hc_shared_app_core"
 [ -n "$CORE_REQUIRED" ] || die "Could not determine required Core version."
 [ "$MIN_NC_MAJOR" = "35" ] && [ "$MAX_NC_MAJOR" = "35" ] || die "info.xml must target exactly NC35."
 # Jediný seznam povinných souborů pro zdroje, pracovní kopii a oba kontejnery.
-sAssets="css/style.css js/app.js js/core-lists-adapter.js js/tracks.js js/live-sampling.js js/live-location.js js/location-history.js js/family.js js/photos.js js/dashboard.js css/navigation.css"
+sAssets="css/style.css js/app.js js/core-lists-adapter.js js/tracks.js js/live-sampling.js js/live-location.js js/location-history.js js/family.js js/photos.js js/route-follow.js js/dashboard.js css/navigation.css"
 # Parametry jsou kořen, verze a seznam souborů. Kontrola pouze čte, při neshodě skončí s kódem 1.
 sAssetCheck='set -eu
   pRoot="$1"; sVersion="$2"; sAssets="$3"

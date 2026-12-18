@@ -22,6 +22,7 @@ Util::addScript('hc_navigation', 'location-history');
 // 2026-12-08 / 1.5.0: rodinné členství před hlavním skriptem.
 Util::addScript('hc_navigation', 'family');
 Util::addScript('hc_navigation', 'photos');
+Util::addScript('hc_navigation', 'route-follow');
 Util::addScript('hc_navigation', 'app');
 ?>
 <div

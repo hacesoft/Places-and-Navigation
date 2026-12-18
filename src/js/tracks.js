@@ -1,3 +1,5 @@
+/* 2026-12-17 / 1.8.17: vlastní sledování vypočtené nebo uložené trasy. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
+/* 2026-12-16 / 1.8.13: rozpoznání přechodu mezi kopiemi otočené mapy. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
 /* 2026-12-14 / 1.8.0: samostatná vrstva fotografií a její index. Předpony s text, n číslo, a pole, o objekt, h prvek či stream, b logická hodnota, fn funkce, m smíšený typ. */
 /* 2026-12-10 / 1.7.3: společná volba přerušení mapy, grafů a výběru; originály beze změny. */
 /* 2026-12-10 / 1.7.1: oddělené GPS mezery, přiblížení výřezu a porovnání více jízd.
@@ -337,6 +339,11 @@ window.HcNavigationTracks = function (oOptions) {
   cardHeader(oEntry.name);placeCard();
   const hBody=element('div');hBody.className='hc-navigation-track-card-body';hDetails.append(hBody);
   hBody.append(element('strong',fnTr('Ride detail')),element('p',fnTr('Ride date')+': '+dateText(startDate(oEntry),true)));
+  if(oOptions.followRoute) {
+   hBody.append(button('Follow route',()=>{
+    if(oOptions.followRoute(mapSegments(oEntry),oEntry.name)) closeDetail();
+   }));
+  }
   if(oEntry.track.recovered){const hWarning=element('p','⚠ '+fnTr('Invalid file')+' — '+fnTr('Recovered FIT: completeness and checksum cannot be verified.'));hWarning.className='hc-navigation-track-invalid';hBody.append(hWarning);}
   // Výslovný souhlas před prvním externím dotazem; v paměti pouze této stránky.
   if(oOptions.elevationLookup&&oCore.correctElevation){
@@ -729,7 +736,7 @@ window.HcNavigationTracks = function (oOptions) {
  function pick(nX,nY){
   if(bDestroyed||bBusy||!Number.isFinite(nX)||!Number.isFinite(nY))return false;
   let oHit=null,nBest=81;const nWorld=256*2**nRenderZoom;
-  for(const oEntry of [...aEntries.filter(oItem=>oItem!==oFocused),...(oFocused?[oFocused]:[])]){if(!oEntry.visible)continue;for(const aSegment of sampled(oEntry,nRenderZoom)){let oPrevious=null;for(const oPoint of aSegment){const oPos=fnProject(oPoint),nDistance=oPrevious&&Math.abs(oPos.x-oPrevious.x)<=nWorld/2?segmentDistanceSquared(nX,nY,oPrevious,oPos):segmentDistanceSquared(nX,nY,oPos,oPos);if(nDistance<=nBest){nBest=nDistance;oHit=oEntry;}oPrevious=oPos;}}}
+  for(const oEntry of [...aEntries.filter(oItem=>oItem!==oFocused),...(oFocused?[oFocused]:[])]){if(!oEntry.visible)continue;for(const aSegment of sampled(oEntry,nRenderZoom)){let oPrevious=null;for(const oPoint of aSegment){const oPos=fnProject(oPoint),nDistance=oPrevious&&Math.hypot(oPos.x-oPrevious.x,oPos.y-oPrevious.y)<=nWorld/2?segmentDistanceSquared(nX,nY,oPrevious,oPos):segmentDistanceSquared(nX,nY,oPos,oPos);if(nDistance<=nBest){nBest=nDistance;oHit=oEntry;}oPrevious=oPos;}}}
   if(!oHit)return false;focusTrack(oHit,true);return true;
  }
  /** Promítne aktuální skutečný GPS vzorek do samostatné značky. bReveal povolí posun mapy
@@ -761,7 +768,7 @@ window.HcNavigationTracks = function (oOptions) {
   const nWorld=256*2**nZoom;
   /** Vykreslí jednu čáru; fokus je poslední vrstva, pulz mění pouze šířku, nikoli viditelnost. */
   function draw(oEntry,bFocus){
-   oCtx.beginPath();for(const aSegment of sampled(oEntry,nZoom)){let oPrevious=null;for(const oPoint of aSegment){const oPos=fnProject(oPoint);if(!oPrevious||Math.abs(oPos.x-oPrevious.x)>nWorld/2)oCtx.moveTo(oPos.x,oPos.y);else oCtx.lineTo(oPos.x,oPos.y);oPrevious=oPos;}if(aSegment.length===1){const oPos=fnProject(aSegment[0]);oCtx.moveTo(oPos.x-2,oPos.y);oCtx.lineTo(oPos.x+2,oPos.y);}}
+   oCtx.beginPath();for(const aSegment of sampled(oEntry,nZoom)){let oPrevious=null;for(const oPoint of aSegment){const oPos=fnProject(oPoint);if(!oPrevious||Math.hypot(oPos.x-oPrevious.x,oPos.y-oPrevious.y)>nWorld/2)oCtx.moveTo(oPos.x,oPos.y);else oCtx.lineTo(oPos.x,oPos.y);oPrevious=oPos;}if(aSegment.length===1){const oPos=fnProject(aSegment[0]);oCtx.moveTo(oPos.x-2,oPos.y);oCtx.lineTo(oPos.x+2,oPos.y);}}
    const nPulse=bFocus&&nFlashStart!==null?(1+Math.cos((performance.now()-nFlashStart)*2*Math.PI/700))/2:0;
    if(bFocus){oCtx.strokeStyle='#20262b';oCtx.lineWidth=9+4*nPulse;oCtx.stroke();}
    oCtx.strokeStyle='#fff';oCtx.lineWidth=bFocus?7+4*nPulse:6;oCtx.stroke();oCtx.strokeStyle=oEntry.color;oCtx.lineWidth=bFocus?4+3*nPulse:3;oCtx.stroke();

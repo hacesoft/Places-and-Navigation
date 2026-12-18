@@ -1,6 +1,28 @@
-# Places and Navigation 1.8.12 for Nextcloud
+# Places and Navigation 1.8.17 for Nextcloud
 
 ![Application screenshot](https://raw.githubusercontent.com/hacesoft/Places-and-Navigation/main/screenshot/01.png)
+
+## 1.8.17 (2026-12-17)
+
+- Follow route is available for planned routes and recorded rides. It displays remaining distance, a direction arrow, off-route status and arrival. GPS processing runs locally while the app is open.
+
+## 1.8.16 (2026-12-17)
+
+- Tap the calculated route or Start navigation to choose Mapy.com or Google Maps. The link carries the start, destination, travel mode and waypoints.
+
+## 1.8.15 (2026-12-17)
+
+- Calculate route in app shows the result on the Navigation map. External maps have their own expandable section. The planner distinguishes missing configuration, unavailable routing and request limits.
+
+## 1.8.14 (2026-12-16)
+
+- Plan route now previews a Mapy.com route with distance, estimated duration and up to 15 waypoints. The preview uses Core 0.31.7 and consumes credits under the Mapy.com plan.
+
+The route preview uses the official [Mapy.com logo](https://api.mapy.com/img/api/logo.svg).
+
+## 1.8.13 (2026-12-16)
+
+- On mobile, the compass button toggles north-up and heading-up. Panning pauses tracking and the location button resumes it. Set compass opacity in Map appearance.
 
 ## 1.8.12 (2026-12-15)
 
@@ -119,7 +141,7 @@ Places, GPS tracks and People and location are the three primary sections. Openi
 ## Requirements
 
 - Nextcloud 35 and PHP 8.3 or newer
-- [Shared App Core](https://github.com/hacesoft/core) (`hc_shared_app_core`) **0.31.6 or newer**, installed and enabled first
+- [Shared App Core](https://github.com/hacesoft/core) (`hc_shared_app_core`) **0.31.7 or newer**, installed and enabled first
 
 ## Installation
 
@@ -152,7 +174,7 @@ Release history: [CHANGELOG.md](CHANGELOG.md). Czech: [CHANGELOG.cs.md](CHANGELO
 
 ### Application settings
 
-Preferences are arranged in related groups and retain their existing saved values. A Nextcloud administrator can restrict the full About card for this application alone; the default is available to everyone. This setting requires HC Shared App Core 0.31.6 or newer.
+Preferences are arranged in related groups and retain their existing saved values. A Nextcloud administrator can restrict the full About card for this application alone; the default is available to everyone. This setting requires HC Shared App Core 0.31.7 or newer.
 
 [GPX/FIT tracks](docs/en/TRACKS.md) — persistent track archive, sharing and original ZIP export.
 

@@ -1,3 +1,4 @@
+/* 2026-12-16 / 1.8.13: mobilní orientace mapy podle pohybu. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.11: souhrn fotografie a GPS. Předpony o objekt, h prvek, s text, n číslo, b příznak, a pole, fn funkce. */
 /* 2026-12-15 / 1.8.10: předvolba zobrazení fotografií po otevření. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.9: volitelný zoom, časové meze médií a práce s cache. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
@@ -16,7 +17,7 @@ window.HcNavigationPhotos = function (oOptions) {
     const {hMap,hHost,fnApi,fnTr,fnBounds,fnProject,fnDialog,fnRide}=oOptions;
     const sViewKey=oOptions.sUid?'hc_navigation:photo-view:'+oOptions.sUid:'';
     let sStartup=oOptions.sStartup==='hidden'?'hidden':'last';
-    let nTimer=0,oRequest=null,sLast='',aPoints=[],bClosed=false;
+    let nTimer=0,oRequest=null,sLast='',nLastHeading=0,aPoints=[],bClosed=false;
     const oActions={run:'Start indexing',pause:'Pause',off:'Stop',clear:'Invalidate index',rebuild:'Reindex'};
 
     //** -------------------------------------------------------------------
@@ -660,7 +661,13 @@ window.HcNavigationPhotos = function (oOptions) {
         const oView=oFilter?fnBounds():null;
         const sFilter=JSON.stringify(oFilter)+sMode;
         const sKey=sFilter+JSON.stringify(oView);
-        if(sLast===sKey) return;
+        const nHeading=oOptions.fnHeading?.()??0;
+        const bTurned=nLastHeading!==nHeading;
+        nLastHeading=nHeading;
+        if(sLast===sKey) {
+            if(bTurned&&oView) {draw();showCount(bPending||!nExpires);}
+            return;
+        }
         sLast=sKey;
         if(sSelection!==sFilter) {
             sSelection=sFilter;

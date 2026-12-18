@@ -1,6 +1,28 @@
-# Místa a navigace 1.8.12 pro Nextcloud
+# Místa a navigace 1.8.17 pro Nextcloud
 
 ![Ukázka aplikace](https://raw.githubusercontent.com/hacesoft/Places-and-Navigation/main/screenshot/01.png)
+
+## 1.8.17 (2026-12-17)
+
+- Akce Sledovat trasu u plánované trasy a v detailu jízdy ukazuje zbývající vzdálenost, směr pokračování, sjetí z trasy a dosažení cíle. Vyhodnocení běží z místního GPS v otevřené aplikaci.
+
+## 1.8.16 (2026-12-17)
+
+- Klepnutí na vypočtenou trasu nebo tlačítko Spustit navigaci otevře výběr Mapy.com a Google Maps. Odkaz předá start, cíl, způsob dopravy a průjezdní body.
+
+## 1.8.15 (2026-12-17)
+
+- Hlavní tlačítko Vypočítat trasu v aplikaci zobrazí výsledek na mapě Navigace. Odkazy do externích map mají samostatnou rozbalovací sekci. Plánovač rozlišuje nedostupný výpočet, chybějící nastavení a vyčerpaný limit požadavků.
+
+## 1.8.14 (2026-12-16)
+
+- Dialog Naplánovat trasu nově zobrazuje náhled z Mapy.com s délkou, odhadem času a až 15 průjezdními body. Náhled používá Core 0.31.7 a spotřebovává kredity podle tarifu Mapy.com.
+
+Logo Mapy.com u náhledu trasy pochází z oficiálního [zdroje Mapy.com](https://api.mapy.com/img/api/logo.svg).
+
+## 1.8.13 (2026-12-16)
+
+- Na mobilu tlačítko růžice přepíná sever nahoře a směr pohybu nahoře. Ruční posun pozastaví sledování a Moje poloha ho obnoví. Průhlednost růžice nastavíte ve Vzhledu mapy.
 
 ## 1.8.12 (2026-12-15)
 
@@ -119,7 +141,7 @@ Tři hlavní sekce jsou Místa, GPS trasy a Lidé a poloha. Otevření jedné za
 ## Požadavky
 
 - Nextcloud 35 a PHP 8.3 nebo novější
-- [Shared App Core](https://github.com/hacesoft/core) (`hc_shared_app_core`) **0.31.6 nebo novější**, předem nainstalovaný a zapnutý
+- [Shared App Core](https://github.com/hacesoft/core) (`hc_shared_app_core`) **0.31.7 nebo novější**, předem nainstalovaný a zapnutý
 
 ## Instalace
 
@@ -154,7 +176,7 @@ Veřejná historie vydání: [CHANGELOG.md](CHANGELOG.md). Český přehled: [CH
 
 ### Nastavení aplikace
 
-Volby jsou rozdělené do tematických skupin. Nastavení konkrétní aplikace si zachovává dosavadní hodnoty. Správce Nextcloudu může samostatně omezit plnou kartu O aplikaci; výchozí režim je přístupný všem. Toto ovládání vyžaduje HC Shared App Core 0.31.6 nebo novější.
+Volby jsou rozdělené do tematických skupin. Nastavení konkrétní aplikace si zachovává dosavadní hodnoty. Správce Nextcloudu může samostatně omezit plnou kartu O aplikaci; výchozí režim je přístupný všem. Toto ovládání vyžaduje HC Shared App Core 0.31.7 nebo novější.
 
 [GPS trasy](docs/cz/TRACKS.md) — trvalý archiv tras, sdílení a ZIP export originálů.
 

@@ -1049,3 +1049,90 @@ body:has(#hc-navigation-app) .hc-shared-app-core-dialog__action{min-width:0;max-
 #hc-navigation-photos .hc-navigation-period details summary {display:list-item;cursor:pointer;font-weight:600;line-height:28px}
 #hc-navigation-photos .hc-navigation-period details label {margin-top:7px}
 #hc-navigation-photos .hc-navigation-period input[type=datetime-local] {flex-basis:100%;font-size:13px}
+
+/* 2026-12-16 / 1.8.13: mobilní ovládání orientace a průhlednosti růžice. */
+#hc-navigation-app .hc-navigation-compass {
+    position:absolute;
+    inset-inline-end:10px;
+    bottom:max(59px,calc(env(safe-area-inset-bottom) + 52px));
+    z-index:76;
+    display:grid;
+    place-items:center;
+    width:48px;
+    min-width:48px;
+    height:48px;
+    padding:0;
+    border-radius:50%;
+    background:var(--color-main-background,#fff);
+    color:var(--color-main-text,#222);
+    box-shadow:0 2px 6px #0005;
+}
+#hc-navigation-app .hc-navigation-compass[hidden],
+#hc-navigation-app .hc-navigation-compass[aria-pressed=false] .hc-compass-rose,
+#hc-navigation-app .hc-navigation-compass[aria-pressed=true] .hc-compass-toggle {display:none!important}
+#hc-navigation-app .hc-navigation-compass[aria-pressed=true] {opacity:var(--hc-compass-opacity,.6)}
+#hc-navigation-app .hc-compass-toggle {font-size:25px;line-height:1}
+#hc-navigation-app .hc-compass-rose {
+    display:grid;
+    justify-items:center;
+    grid-template-rows:12px 24px;
+    transform:rotate(var(--hc-compass-angle,0deg));
+}
+#hc-navigation-app .hc-compass-rose span {font:700 10px/12px system-ui,sans-serif}
+#hc-navigation-app .hc-compass-rose i {
+    width:13px;
+    height:24px;
+    background:linear-gradient(to bottom,#d32f3f 50%,currentColor 50%);
+    clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+
+/* 2026-12-16 / 1.8.14: vrstva náhledu plánované trasy a ovládání průjezdních bodů. */
+#hc-navigation-app .hc-navigation-planned-line {
+    position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;
+}
+#hc-navigation-app .hc-navigation-planned-summary {
+    position:absolute;bottom:90px;left:8px;z-index:78;
+    display:flex;align-items:center;gap:8px;max-width:calc(100% - 65px);padding:4px 8px;
+    background:var(--color-main-background,#fff);color:var(--color-main-text,#222);
+    border-radius:8px;box-shadow:0 2px 6px #0005;
+}
+#hc-navigation-app .hc-navigation-planned-summary[hidden],
+#hc-navigation-app .hc-navigation-planned-line[hidden] {display:none!important}
+.hc-navigation-route-stop {display:flex;align-items:end;gap:6px;margin-block:6px}
+.hc-navigation-route-stop label {flex:1;min-width:0}
+#route-status:empty {display:none}
+
+#hc-navigation-app .hc-navigation-planned-summary img {display:block;height:30px;width:auto;min-width:60px}
+
+/* 2026-12-17 / 1.8.15: hlavní výpočet a rozbalovací volby pro externí mapy. */
+.hc-navigation-route-calculate {display:grid;gap:6px;min-width:0}
+.hc-navigation-route-calculate button {width:100%;min-height:44px}
+.hc-navigation-route-calculate p {margin:0;overflow-wrap:anywhere}
+#route-external[hidden] {display:none!important}
+#route-external summary {cursor:pointer;padding:9px 0}
+#route-external button {margin-bottom:4px}
+
+/* 2026-12-17 / 1.8.16: tlačítko pro otevření navigace u vypočtené trasy. */
+#hc-navigation-app .hc-navigation-planned-summary {flex-wrap:wrap}
+#hc-navigation-app .hc-navigation-planned-navigate {min-height:44px}
+
+/* 2026-12-17 / 1.8.17: stav sledování a směrový bod na čáře trasy. */
+#hc-navigation-app .hc-navigation-follow-panel {
+    position:absolute;bottom:90px;left:8px;z-index:78;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;
+    align-items:center;max-width:calc(100% - 65px);padding:8px 10px;
+    background:var(--color-main-background,#fff);color:var(--color-main-text,#222);
+    border-radius:8px;box-shadow:0 2px 6px #0005;
+}
+#hc-navigation-app .hc-navigation-follow-panel[hidden],
+#hc-navigation-app .hc-navigation-follow-arrow[hidden] {display:none!important}
+#hc-navigation-app .hc-navigation-follow-panel strong {overflow-wrap:anywhere;grid-column:1/-1}
+#hc-navigation-app .hc-navigation-follow-panel button {grid-column:2;grid-row:2/4;min-height:44px}
+#hc-navigation-app .hc-navigation-follow-panel span {grid-column:1}
+#hc-navigation-app .hc-navigation-follow-panel[data-state=off] {border-inline-start:4px solid var(--color-error,#c62828)}
+#hc-navigation-app .hc-navigation-follow-arrow {
+    position:absolute;z-index:76;transform:translate(-50%,-50%) rotate(var(--hc-follow-angle,0deg));
+    width:24px;height:24px;display:grid;place-items:center;pointer-events:none;
+    background:#135ed1;color:#fff;border:2px solid #fff;border-radius:50%;
+    font-size:12px;box-shadow:0 1px 5px #0005;
+}

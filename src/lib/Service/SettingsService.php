@@ -1,4 +1,5 @@
 <?php
+/* 2026-12-16 / 1.8.13: mobilní orientace mapy podle pohybu. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.10: předvolba zobrazení fotografií po otevření. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.9: volitelný zoom, časové meze médií a práce s cache. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.8: digitální přiblížení a měřítko. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
@@ -51,6 +52,8 @@ class SettingsService {
             'cardOrder' => $this->order(),
             'mapLayer' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'map_layer', 'osm'),
             'photoStartup' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'photo_startup', 'last'),
+            'headingUp' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'heading_up', '0')==='1',
+            'compassOpacity' => (int)$this->config->getUserValue($this->uid(), Application::APP_ID, 'compass_opacity', '60'),
             'digitalZoom' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'digital_zoom', '1')==='1',
             'defaultZoom' => (int)$this->config->getUserValue($this->uid(), Application::APP_ID, 'default_zoom', '14'),
             'navigationProvider' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'navigation_provider', 'ask'),
@@ -98,7 +101,11 @@ class SettingsService {
         if (in_array($sPhotoStartup, ['last', 'hidden'], true)) {
             $this->config->setUserValue($sUid, Application::APP_ID, 'photo_startup', $sPhotoStartup);
         }
-        foreach (['digitalZoom'=>'digital_zoom','recordWhileSharing'=>'record_while_sharing','showSharedLocations'=>'show_shared_locations'] as $sField=>$sKey) if (isset($aValues[$sField]) && is_bool($aValues[$sField])) $this->config->setUserValue($sUid, Application::APP_ID, $sKey, $aValues[$sField] ? '1' : '0');
+        foreach (['headingUp'=>'heading_up','digitalZoom'=>'digital_zoom','recordWhileSharing'=>'record_while_sharing','showSharedLocations'=>'show_shared_locations'] as $sField=>$sKey) if (isset($aValues[$sField]) && is_bool($aValues[$sField])) $this->config->setUserValue($sUid, Application::APP_ID, $sKey, $aValues[$sField] ? '1' : '0');
+        if (isset($aValues['compassOpacity']) && is_numeric($aValues['compassOpacity'])) {
+            $nCompassOpacity = max(20, min(100, (int)$aValues['compassOpacity']));
+            $this->config->setUserValue($sUid, Application::APP_ID, 'compass_opacity', (string)$nCompassOpacity);
+        }
         foreach (['trackCardWidthPercent'=>['track_card_width_percent',25,100],'trackCardHeightPercent'=>['track_card_height_percent',20,100],'trackCardWidth'=>['track_card_width',240,1100],'trackCardHeight'=>['track_card_height',180,900],'trackCardOpacity'=>['track_card_opacity',45,100]] as $sField=>$aBounds) {
             if (isset($aValues[$sField]) && is_numeric($aValues[$sField])) $this->config->setUserValue($sUid, Application::APP_ID, $aBounds[0], (string)max($aBounds[1], min($aBounds[2], (int)$aValues[$sField])));
         }

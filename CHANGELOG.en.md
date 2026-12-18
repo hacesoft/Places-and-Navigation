@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.8.17 (2026-12-17)
+
+- Follow route is available for planned routes and recorded rides. It displays remaining distance, a direction arrow, off-route status and arrival. GPS processing runs locally while the app is open.
+
+## 1.8.16 (2026-12-17)
+
+- Tap the calculated route or Start navigation to choose Mapy.com or Google Maps. The link carries the start, destination, travel mode and waypoints.
+
+## 1.8.15 (2026-12-17)
+
+- Calculate route in app shows the result on the Navigation map. External maps have their own expandable section. The planner distinguishes missing configuration, unavailable routing and request limits.
+
+## 1.8.14 (2026-12-16)
+
+- Plan route now previews a Mapy.com route with distance, estimated duration and up to 15 waypoints. The preview uses Core 0.31.7 and consumes credits under the Mapy.com plan.
+
+## 1.8.13 (2026-12-16)
+
+- On mobile, the compass button toggles north-up and heading-up. Panning pauses tracking and the location button resumes it. Set compass opacity in Map appearance.
+
 ## 1.8.12 (2026-12-15)
 
 - The native photo migration declares table names explicitly so Publisher can reconcile them with the database in CP21. Table, column and index definitions remain unchanged.

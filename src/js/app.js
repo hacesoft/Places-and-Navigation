@@ -1,3 +1,8 @@
+/* 2026-12-17 / 1.8.17: vlastní sledování vypočtené nebo uložené trasy. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
+/* 2026-12-17 / 1.8.16: výběr navigace z vypočtené trasy. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
+/* 2026-12-17 / 1.8.15: jednoznačný výpočet v plánovači a čitelné chyby. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
+/* 2026-12-16 / 1.8.14: náhled plánované trasy. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
+/* 2026-12-16 / 1.8.13: mobilní orientace mapy podle pohybu. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.10: předvolba zobrazení fotografií po otevření. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.9: volitelný zoom, časové meze médií a práce s cache. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.8: digitální přiblížení a měřítko. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
@@ -108,7 +113,7 @@ function mountApplicationShell(){
    <button id="hc-navigation-map-menu" class="hc-navigation-map-menu hc-navigation-sidebar-ear" type="button" aria-label="${esc(tr('Places and lists'))}" title="${esc(tr('Places and lists'))}" aria-controls="hc-navigation-sidebar" aria-expanded="false">›</button>
    <div id="hc-navigation-sidebar-resizer" class="hc-navigation-sidebar-resizer" role="separator" aria-orientation="vertical" aria-controls="hc-navigation-sidebar" tabindex="0" aria-label="${esc(tr('Resize sidebar'))}" title="${esc(tr('Resize sidebar'))}" aria-valuemin="220" aria-valuemax="640" aria-valuenow="320"></div>
    <main class="hc-navigation-main hc-shared-app-core-view">
-    <div id="hc-navigation-map" class="hc-navigation-map hc-shared-app-core-surface" aria-label="${esc(tr('Map'))}"><div id="hc-navigation-tiles" class="hc-navigation-tiles"></div><div id="hc-navigation-markers" class="hc-navigation-markers"></div><div class="hc-navigation-map-identity"><div class="hc-navigation-map-title"><span aria-hidden="true">🗺️</span><span class="hc-navigation-map-title-text"><strong>${esc(tr('Places & Navigation'))}</strong><span class="hc-navigation-version-row"><small>${esc(app.dataset.appVersion||'')}</small></span></span><button id="hc-navigation-map-settings" class="hc-navigation-app-more" type="button" aria-haspopup="menu" aria-label="${esc(tr('Application tools'))}">⋯</button></div></div><div class="hc-navigation-map-controls"><button id="hc-navigation-locate-map" class="hc-navigation-locate-map" type="button" aria-label="${esc(tr('I am here'))}"><span aria-hidden="true">◎</span><span class="hc-navigation-control-label">${esc(tr('I am here'))}</span></button><button id="hc-navigation-drop-pin" class="hc-navigation-drop-pin" type="button" aria-label="${esc(tr('Drop pin'))}" aria-pressed="false">📌</button></div><div id="hc-navigation-relocate-bar" class="hc-navigation-relocate-bar" hidden><span>📍 <strong id="hc-navigation-relocate-name"></strong><small>${esc(tr('Drag the pin or click the map.'))}</small></span><button id="hc-navigation-relocate-cancel" type="button">${esc(tr('Cancel'))}</button><button id="hc-navigation-relocate-save" class="primary" type="button">${esc(tr('Save'))}</button></div><div id="hc-navigation-location-status" class="hc-navigation-location-status" role="status" aria-live="polite" hidden></div><div id="hc-navigation-map-status" role="button" tabindex="0" aria-live="polite" class="hc-navigation-map-status">${esc(tr('Map ready'))}</div><div class="hc-navigation-attribution" id="hc-navigation-attribution"></div></div>
+    <div id="hc-navigation-map" class="hc-navigation-map hc-shared-app-core-surface" aria-label="${esc(tr('Map'))}"><div id="hc-navigation-tiles" class="hc-navigation-tiles"></div><div id="hc-navigation-markers" class="hc-navigation-markers"></div><div class="hc-navigation-map-identity"><div class="hc-navigation-map-title"><span aria-hidden="true">🗺️</span><span class="hc-navigation-map-title-text"><strong>${esc(tr('Places & Navigation'))}</strong><span class="hc-navigation-version-row"><small>${esc(app.dataset.appVersion||'')}</small></span></span><button id="hc-navigation-map-settings" class="hc-navigation-app-more" type="button" aria-haspopup="menu" aria-label="${esc(tr('Application tools'))}">⋯</button></div></div><div class="hc-navigation-map-controls"><button id="hc-navigation-locate-map" class="hc-navigation-locate-map" type="button" aria-label="${esc(tr('I am here'))}"><span aria-hidden="true">◎</span><span class="hc-navigation-control-label">${esc(tr('I am here'))}</span></button><button id="hc-navigation-drop-pin" class="hc-navigation-drop-pin" type="button" aria-label="${esc(tr('Drop pin'))}" aria-pressed="false">📌</button></div><button id="hc-navigation-compass" class="hc-navigation-compass" type="button" aria-pressed="false" title="${esc(tr('Heading up'))}" aria-label="${esc(tr('Heading up'))}" hidden><span class="hc-compass-toggle" aria-hidden="true">⌖</span><span class="hc-compass-rose" aria-hidden="true"><span>N</span><i></i></span></button><div id="hc-navigation-relocate-bar" class="hc-navigation-relocate-bar" hidden><span>📍 <strong id="hc-navigation-relocate-name"></strong><small>${esc(tr('Drag the pin or click the map.'))}</small></span><button id="hc-navigation-relocate-cancel" type="button">${esc(tr('Cancel'))}</button><button id="hc-navigation-relocate-save" class="primary" type="button">${esc(tr('Save'))}</button></div><div id="hc-navigation-location-status" class="hc-navigation-location-status" role="status" aria-live="polite" hidden></div><div id="hc-navigation-map-status" role="button" tabindex="0" aria-live="polite" class="hc-navigation-map-status">${esc(tr('Map ready'))}</div><div class="hc-navigation-attribution" id="hc-navigation-attribution"></div></div>
    </main>
   </div>
   <div id="hc-navigation-layer-popover" class="hc-navigation-popover" hidden aria-hidden="true"><strong>${esc(tr('Map layer'))}</strong><button data-layer="osm">🛣 ${esc(tr('Road (OpenStreetMap)'))}</button><button data-layer="cyclosm">🚲 ${esc(tr('Cycling map'))}</button><button data-layer="topo">🥾 ${esc(tr('Hiking / topo'))}</button><button data-layer="satelliteLabels">🛰 ${esc(tr('Satellite with labels'))}</button><button data-layer="satellite">🛰 ${esc(tr('Satellite'))}</button><small>${esc(tr('Map tiles are loaded through Shared App Core proxy and cache.'))}</small></div>`;
@@ -333,6 +338,76 @@ function renderScale() {
     if(hScale.textContent!==sLabel) hScale.textContent=sLabel;
 }
 
+const hCompass=$('hc-navigation-compass');
+let nMapHeading=0;
+const oLocalHeading={angle:null,anchor:null},oAccountHeading={angle:null,anchor:null,source:null};
+
+//** -------------------------------------------------------------------
+/** Z GPS měření aktualizuje směr pohybu. Bez nativního směru porovná dva dostatečně
+ * vzdálené vzorky. Při stání podrží poslední známý směr. Nic neukládá na server.
+ */
+function updateTravelHeading(oMotion,oSample) {
+    const {latitude:nLat,longitude:nLon,heading:nHeading,speed:nSpeed,accuracy:nAccuracy}=oSample.coords;
+    if(!Number.isFinite(nLat)||!Number.isFinite(nLon)) return;
+    if(oMotion.anchor&&oSample.timestamp<=oMotion.anchor.nTime) return;
+    const oCurrent={nLat,nLon,nAccuracy,nTime:oSample.timestamp};
+    if(Number.isFinite(nHeading)&&nHeading>=0&&nHeading<360&&nSpeed!==0) {
+        oMotion.angle=nHeading;
+        oMotion.anchor=oCurrent;
+        return;
+    }
+    const oPrevious=oMotion.anchor;
+    if(!oPrevious||oSample.timestamp-oPrevious.nTime>120000) {
+        oMotion.anchor=oCurrent;
+        return;
+    }
+    if(nSpeed===0) return;
+    const nRad=Math.PI/180;
+    const nFrom=oPrevious.nLat*nRad,nTo=nLat*nRad;
+    const nDelta=((nLon-oPrevious.nLon+540)%360-180)*nRad;
+    const nMeters=6371000*Math.hypot(nTo-nFrom,nDelta*Math.cos((nFrom+nTo)/2));
+    const nThreshold=Math.max(8,Number(nAccuracy)||0,Number(oPrevious.nAccuracy)||0);
+    if(nMeters<nThreshold) return;
+    const nY=Math.sin(nDelta)*Math.cos(nTo);
+    const nX=Math.cos(nFrom)*Math.sin(nTo)-Math.sin(nFrom)*Math.cos(nTo)*Math.cos(nDelta);
+    oMotion.angle=(Math.atan2(nY,nX)/nRad+360)%360;
+    oMotion.anchor=oCurrent;
+}
+
+//** -------------------------------------------------------------------
+/** Z úhlu mapy a posunu v pixelech vrátí posun v souřadnicích dlaždic. Stav nemění. */
+function unrotateOffset(nX,nY) {
+    const nRad=nMapHeading*Math.PI/180;
+    const nCos=Math.cos(nRad),nSin=Math.sin(nRad);
+    return {x:nX*nCos-nY*nSin,y:nX*nSin+nY*nCos};
+}
+
+//** -------------------------------------------------------------------
+/** Z rozměrů obrazovky vrátí obálku otočeného výřezu v souřadnicích dlaždic. Stav nemění. */
+function mapEnvelope(nWidth,nHeight) {
+    const {x:nCos,y:nSin}=unrotateOffset(1,0);
+    return {width:nWidth*Math.abs(nCos)+nHeight*Math.abs(nSin),
+        height:nHeight*Math.abs(nCos)+nWidth*Math.abs(nSin)};
+}
+
+//** -------------------------------------------------------------------
+/** Podle mobilního režimu a sledování aktualizuje orientaci podkladu a značku severu.
+ * Při ručním procházení zachová úhel mapy až do obnovení sledování.
+ */
+function renderOrientation() {
+    const bMobile=isDrawerLayout();
+    const bHeading=bMobile&&state.settings.headingUp===true;
+    const nHeading=(state.userPos?.source?oAccountHeading:oLocalHeading).angle;
+    if(!bHeading) nMapHeading=0;
+    else if(followUserLocation&&nHeading!==null) nMapHeading=nHeading;
+    hCompass.hidden=!bMobile;
+    hCompass.setAttribute('aria-pressed',String(bHeading));
+    hCompass.style.setProperty('--hc-compass-opacity',String((state.settings.compassOpacity??60)/100));
+    hCompass.style.setProperty('--hc-compass-angle',(-nMapHeading)+'deg');
+    tiles.style.transform=nMapHeading?'rotate('+(-nMapHeading)+'deg)':'';
+}
+
+
 //** -------------------------------------------------------------------
 /** Pro podklad a rozměry mapy vrátí viditelné dlaždice včetně případné vrstvy názvů.
  * Na úrovních 20–22 sdílejí podklady adresy úrovně 19. Výpočet nemění stav mapy.
@@ -343,16 +418,17 @@ function visibleTiles(oLayer,nWidth,nHeight) {
     const nZoom=Math.min(state.zoom,nNativeZoom);
     const nCount=2**nZoom;
     const nSize=256*2**(state.zoom-nZoom);
-    const nLeft=lng2x(state.lon,nZoom)*nSize-nWidth/2;
-    const nTop=lat2y(state.lat,nZoom)*nSize-nHeight/2;
-    const nEndX=Math.ceil((nLeft+nWidth)/nSize);
-    const nEndY=Math.min(nCount,Math.ceil((nTop+nHeight)/nSize));
+    const nCenterX=lng2x(state.lon,nZoom)*nSize,nCenterY=lat2y(state.lat,nZoom)*nSize;
+    const {width:nCoverageW,height:nCoverageH}=mapEnvelope(nWidth,nHeight);
+    const nLeft=nCenterX-nWidth/2,nTop=nCenterY-nHeight/2;
+    const nEndX=Math.ceil((nCenterX+nCoverageW/2)/nSize);
+    const nEndY=Math.min(nCount,Math.ceil((nCenterY+nCoverageH/2)/nSize));
     const aSets=[oLayer.mapset];
     if(oLayer.overlayMapset) aSets.push(oLayer.overlayMapset);
     for(const sSet of aSets) {
         const sTemplate=tileTemplateFor({...oLayer,mapset:sSet});
-        for(let nX=Math.floor(nLeft/nSize);nX<nEndX;nX++) {
-            for(let nY=Math.max(0,Math.floor(nTop/nSize));nY<nEndY;nY++) {
+        for(let nX=Math.floor((nCenterX-nCoverageW/2)/nSize);nX<nEndX;nX++) {
+            for(let nY=Math.max(0,Math.floor((nCenterY-nCoverageH/2)/nSize));nY<nEndY;nY++) {
                 const nOffsetX=nX*nSize-nLeft,nOffsetY=nY*nSize-nTop;
                 aTiles.push({
                     key:[oLayer.provider,sSet,nZoom,nX,nY].join('/'),
@@ -394,6 +470,7 @@ function placeTile(oWanted) {
  */
 function renderMap(){
     if(!map) return;
+    renderOrientation();
     const oLayer=layers[state.layer]||layers.osm;
     const aWanted=visibleTiles(oLayer,map.clientWidth,map.clientHeight);
     const oWantedKeys=new Set(aWanted.map(oItem=>oItem.key));
@@ -407,14 +484,30 @@ function renderMap(){
     renderScale();
     renderMarkers();
     oTracksPanel?.render(state.zoom);
+    renderRoutePreview();
     oPhotoPanel?.render();
     tileStatus();
     if(!providerSupportsLayer(oLayer)) $('hc-navigation-map-status').textContent=tr('The selected map provider is not available in Shared App Core.');
 }
 
-function markerPos(lat,lon){const w=map.clientWidth,h=map.clientHeight,z=state.zoom,cx=lng2x(state.lon,z)*256,cy=lat2y(state.lat,z)*256;return{x:lng2x(lon,z)*256-(cx-w/2),y:lat2y(lat,z)*256-(cy-h/2)}}
-/** Promítne GPS bod do nejbližší kopie mapy; vstup WGS84, výstup pixel, bez změny stavu. */
-function projectTrackPoint(oPoint){const nWorld=256*2**state.zoom;const oPos=markerPos(Math.max(-85.05112878,Math.min(85.05112878,oPoint.lat)),oPoint.lon);oPos.x=map.clientWidth/2+((oPos.x-map.clientWidth/2+nWorld/2)%nWorld+nWorld)%nWorld-nWorld/2;return oPos;}
+//** -------------------------------------------------------------------
+/** Z bodu WGS84 vrátí pixely nejbližší kopie mapy včetně aktuální orientace. Stav nemění. */
+function markerPos(nLat,nLon) {
+    const nZoom=state.zoom,nWorld=256*2**nZoom;
+    const nDeltaX=(lng2x(nLon,nZoom)-lng2x(state.lon,nZoom))*256;
+    const nX=((nDeltaX+nWorld/2)%nWorld+nWorld)%nWorld-nWorld/2;
+    const nSafeLat=Math.max(-85.05112878,Math.min(85.05112878,nLat));
+    const nY=(lat2y(nSafeLat,nZoom)-lat2y(state.lat,nZoom))*256;
+    const {x:nCos,y:nSin}=unrotateOffset(1,0);
+    return {x:map.clientWidth/2+nX*nCos+nY*nSin,y:map.clientHeight/2-nX*nSin+nY*nCos};
+}
+
+//** -------------------------------------------------------------------
+/** Promítne bod trasy z WGS84 na obrazovku. Vrací souřadnice v pixelech. */
+function projectTrackPoint(oPoint) {
+    return markerPos(oPoint.lat,oPoint.lon);
+}
+
 /** Zviditelní GPS vzorek oPoint mimo kartu hCard, pokud to prostor dovolí.
  * Vrací void; pouze při zakrytí či opuštění mapy změní střed (nikoli zoom) a překreslí mapu.
  * Nikdy nepřesouvá kartu, nemění výběr tras ani výšková data. */
@@ -429,7 +522,8 @@ function revealTrackPosition(oPoint,hCard){
  const aAreas=[{x:0,y:0,w:nLeft,h:nH},{x:nRight,y:0,w:nW-nRight,h:nH},{x:0,y:0,w:nW,h:nTop},{x:0,y:nBottom,w:nW,h:nH-nBottom}].filter(oArea=>oArea.w>=80&&oArea.h>=80).sort((oA,oB)=>oB.w*oB.h-oA.w*oA.h);
  if(!aAreas.length&&!bOutside)return;
  const oArea=aAreas[0]||{x:0,y:0,w:nW,h:nH},nTargetX=oArea.x+oArea.w/2,nTargetY=oArea.y+oArea.h/2;
- const nWorld=2**state.zoom,nCenterX=lng2x(state.lon,state.zoom)+(oPos.x-nTargetX)/256,nCenterY=Math.max(0,Math.min(nWorld,lat2y(state.lat,state.zoom)+(oPos.y-nTargetY)/256));
+ const {x:nMoveX,y:nMoveY}=unrotateOffset(oPos.x-nTargetX,oPos.y-nTargetY);
+ const nWorld=2**state.zoom,nCenterX=lng2x(state.lon,state.zoom)+nMoveX/256,nCenterY=Math.max(0,Math.min(nWorld,lat2y(state.lat,state.zoom)+nMoveY/256));
  followUserLocation=false;state.lon=x2lng(((nCenterX%nWorld)+nWorld)%nWorld,state.zoom);state.lat=y2lat(nCenterY,state.zoom);renderMap();
 }
 /** Nastaví mapu na obálku trasy, včetně přechodu přes datovou hranici; mění pohled a vypíná sledování. */
@@ -521,7 +615,367 @@ function navigationDialog(oDest,sMode,bNavigate,bCurrent,oFixedOrigin=null){
 /** Spustí navigaci na místo; pokud chybí čerstvá poloha, otevře dialog pro její získání. */
 function navigateTo(oPlace){const sProvider=state.settings.navigationProvider||'ask',sMode=state.settings.defaultTravelMode||'walking',oOrigin=freshNavigationOrigin();if(state.settings.directNavigation&&sProvider!=='ask'&&oOrigin){launch(sProvider,oPlace,sMode,oOrigin,true);return}navigationDialog(oPlace,sMode,true,true)}
 /** Zobrazí výběr startu/cíle ze seznamu, následně předá trasu poskytovateli. Mění dialog; GPS se načte jen u aktuální polohy. */
-function planRoute(){if(!state.places.length){notifyWarning(tr('Save at least one place first.'));return}const sOptions=state.places.map(oPlace=>`<option value="${esc(String(oPlace.id))}">${esc(oPlace.icon||'📍')} ${esc(oPlace.name)}</option>`).join('');modal(tr('Plan route'),`<div class="hc-navigation-form hc-navigation-route-dialog"><label>${esc(tr('Start'))}<select id="route-start"><option value="current">◎ ${esc(tr('Current location'))}</option>${sOptions}</select></label><label>${esc(tr('Destination'))}<select id="route-end">${sOptions}</select></label><strong>${esc(tr('Travel mode'))}</strong>${modeChoices(state.settings.defaultTravelMode||'walking')}<div class="hc-navigation-actions"><button id="route-open" class="primary">${esc(tr('Choose navigation'))}</button></div></div>`);$('route-open').onclick=()=>{const oDest=state.places.find(oPlace=>String(oPlace.id)===$('route-end').value);if(!oDest)return;const sMode=selectedMode(),bCurrent=$('route-start').value==='current',oOrigin=bCurrent?freshNavigationOrigin():state.places.find(oPlace=>String(oPlace.id)===$('route-start').value)||null,sProvider=state.settings.navigationProvider||'ask';if(oOrigin&&sProvider!=='ask'&&state.settings.directNavigation){launch(sProvider,oDest,sMode,oOrigin,false);return}navigationDialog(oDest,sMode,false,bCurrent,oOrigin)}}
+let oRoutePreview=null;
+let oRouteRequest=null;
+
+const hRouteCanvas=document.createElement('canvas');
+hRouteCanvas.className='hc-navigation-planned-line';
+hRouteCanvas.hidden=true;
+hRouteCanvas.setAttribute('aria-hidden','true');
+const hRouteSummary=document.createElement('div');
+hRouteSummary.className='hc-navigation-planned-summary';
+hRouteSummary.hidden=true;
+const hRouteText=document.createElement('strong');
+const hRouteClose=document.createElement('button');
+hRouteClose.type='button';
+hRouteClose.textContent='×';
+hRouteClose.title=tr('Close');
+hRouteClose.setAttribute('aria-label',hRouteClose.title);
+const hRouteAttribution=document.createElement('a');
+hRouteAttribution.href='https://mapy.com/';
+hRouteAttribution.target='_blank';
+hRouteAttribution.rel='noopener noreferrer';
+const hRouteLogo=document.createElement('img');
+hRouteLogo.src=OC.generateUrl('/apps/'+APP+'/img/mapy-routing-logo.svg');
+hRouteLogo.alt='Mapy.com';
+hRouteAttribution.append(hRouteLogo);
+const hRouteNavigate=document.createElement('button');
+hRouteNavigate.type='button';
+hRouteNavigate.className='primary hc-navigation-planned-navigate';
+hRouteNavigate.textContent=tr('Start navigation');
+hRouteSummary.append(hRouteText,hRouteAttribution,hRouteNavigate,hRouteClose);
+fnListen(hRouteNavigate,'click',openPlannedNavigation);
+map.append(hRouteCanvas,hRouteSummary);
+fnListen(hRouteClose,'click',()=>{
+    oRoutePreview=null;
+    renderRoutePreview();
+});
+lifecycleCleanups.push(()=>oRouteRequest?.abort());
+
+let oFollowSession=null;
+
+const hFollowPanel=document.createElement('section');
+hFollowPanel.className='hc-navigation-follow-panel';
+hFollowPanel.hidden=true;
+const hFollowTitle=document.createElement('strong');
+const hFollowStatus=document.createElement('span');
+hFollowStatus.setAttribute('role','status');
+const hFollowDistance=document.createElement('span');
+const hFollowStop=document.createElement('button');
+hFollowStop.type='button';
+hFollowStop.textContent=tr('End route following');
+hFollowPanel.append(hFollowTitle,hFollowStatus,hFollowDistance,hFollowStop);
+const hFollowArrow=document.createElement('span');
+hFollowArrow.className='hc-navigation-follow-arrow';
+hFollowArrow.hidden=true;
+hFollowArrow.setAttribute('aria-hidden','true');
+hFollowArrow.textContent='▲';
+map.append(hFollowArrow,hFollowPanel);
+fnListen(hFollowStop,'click',stopRouteFollowing);
+const oFollowNumber=new Intl.NumberFormat(document.documentElement.lang||undefined,{maximumFractionDigits:2});
+const nFollowTimer=setInterval(()=>{
+    if(oFollowSession) updateRouteFollowing(oLocalPosition);
+},4000);
+lifecycleCleanups.push(()=>clearInterval(nFollowTimer));
+
+//** -------------------------------------------------------------------
+/** Z posledního místního GPS měření obnoví stav a zbývající vzdálenost na kartě.
+ * Při opakovaném vzorku ponechá výsledek, ale po vypršení platnosti schová šipku.
+ */
+function updateRouteFollowing(oGps) {
+    if(!oFollowSession) return;
+    const oPoint=oGps?{lat:oGps.coords.latitude,lon:oGps.coords.longitude,
+        accuracy:oGps.coords.accuracy,timestamp:oGps.timestamp}:null;
+    const oResult=window.HcNavigationRouteFollow.update(oFollowSession.tracker,oPoint,Date.now());
+    if(!oResult) return;
+    oFollowSession.result=oResult;
+    const sState={waiting:'Waiting for fresh GPS location',checking:'Checking route position…',
+        on:'On route',off:'Off route',arrived:'Destination reached'}[oResult.state];
+    const sStatus=tr(sState);
+    if(hFollowStatus.textContent!==sStatus) hFollowStatus.textContent=sStatus;
+    hFollowPanel.dataset.state=oResult.state;
+    const nRemaining=oResult.remaining;
+    hFollowDistance.textContent=nRemaining===null?'':tr('Remaining distance')+' · '+
+        (nRemaining<1000?oFollowNumber.format(Math.round(nRemaining/10)*10)+' m':oFollowNumber.format(nRemaining/1000)+' km');
+    renderFollowArrow();
+}
+
+//** -------------------------------------------------------------------
+/** Ze směrové značky v relaci vykreslí orientovanou šipku před uživatelem.
+ * Pokud její bod není ve výřezu, skryje ji. Nastavení mapy nemění.
+ */
+function renderFollowArrow() {
+    const oAhead=oFollowSession?.result?.ahead;
+    if(!oAhead) {hFollowArrow.hidden=true;return;}
+    const oPoint=projectTrackPoint(oAhead.point);
+    const oA=projectTrackPoint(oAhead.start),oB=projectTrackPoint(oAhead.end);
+    hFollowArrow.hidden=oPoint.x<12||oPoint.y<12||oPoint.x>map.clientWidth-12||oPoint.y>map.clientHeight-12;
+    hFollowArrow.style.left=oPoint.x+'px';
+    hFollowArrow.style.top=oPoint.y+'px';
+    hFollowArrow.style.setProperty('--hc-follow-angle',(Math.atan2(oB.y-oA.y,oB.x-oA.x)*180/Math.PI+90)+'deg');
+}
+
+//** -------------------------------------------------------------------
+/** Z bodů a názvu spustí relaci sledování na této stránce a zapne místní GPS.
+ * Vrací úspěch pro volající detail trasy. Nic neukládá jako novou jízdu.
+ */
+function startRouteFollowing(aSegments,sName) {
+    const oTracker=window.HcNavigationRouteFollow?.create(aSegments);
+    if(!oTracker) {notifyWarning(tr('No route found'));return false;}
+    oFollowSession={segments:aSegments,tracker:oTracker,result:null};
+    hFollowTitle.textContent=sName||tr('Follow route');
+    hFollowPanel.hidden=false;
+    closeModal();
+    if(isDrawerLayout()) closeSidebar();
+    followUserLocation=true;
+    if(oLocalPosition&&Date.now()-oLocalPosition.timestamp<=20000) applyTrackedPosition(oLocalPosition);
+    else {
+        updateRouteFollowing(null);
+        renderMap();
+    }
+    startLocationTracking(false,false);
+    return true;
+}
+
+//** -------------------------------------------------------------------
+/** Ukončí aktuální relaci, skryje panel a obnoví standardní mapu a zdroj účtu. */
+function stopRouteFollowing() {
+    oFollowSession=null;
+    hFollowPanel.hidden=true;
+    const oAccountPosition=oLivePanel?.ownPosition();
+    if(oAccountPosition) applyAccountPosition(oAccountPosition);
+    renderMap();
+}
+
+
+//** -------------------------------------------------------------------
+/** Z aktuálního pohledu vykreslí vypočtený náhled do vlastní vrstvy.
+ * Používá stejnou projekci jako zaznamenané jízdy. Nemění mapu ani uložená data.
+ */
+function renderRoutePreview() {
+    const aSegments=oFollowSession?.segments||(oRoutePreview?[oRoutePreview.points]:null);
+    hRouteSummary.hidden=!oRoutePreview||!!oFollowSession;
+    hRouteCanvas.hidden=!aSegments;
+    renderFollowArrow();
+    if(!aSegments) return;
+    const nWidth=map.clientWidth,nHeight=map.clientHeight;
+    if(!nWidth||!nHeight) return;
+    const nRatio=Math.min(2,window.devicePixelRatio||1);
+    const nCanvasW=Math.round(nWidth*nRatio),nCanvasH=Math.round(nHeight*nRatio);
+    if(hRouteCanvas.width!==nCanvasW) hRouteCanvas.width=nCanvasW;
+    if(hRouteCanvas.height!==nCanvasH) hRouteCanvas.height=nCanvasH;
+    const oContext=hRouteCanvas.getContext('2d');
+    oContext.setTransform(nRatio,0,0,nRatio,0,0);
+    oContext.clearRect(0,0,nWidth,nHeight);
+    oContext.lineCap=oContext.lineJoin='round';
+    oContext.beginPath();
+    const nWorld=256*2**state.zoom;
+    for(const aSegment of aSegments) {
+        let oPrevious=null;
+        for(const oPoint of aSegment) {
+            const oScreen=projectTrackPoint(oPoint);
+            if(!oPrevious||Math.hypot(oScreen.x-oPrevious.x,oScreen.y-oPrevious.y)>nWorld/2) {
+                oContext.moveTo(oScreen.x,oScreen.y);
+            } else {
+                oContext.lineTo(oScreen.x,oScreen.y);
+            }
+            oPrevious=oScreen;
+        }
+    }
+    oContext.lineWidth=7;oContext.strokeStyle='#fff';oContext.stroke();
+    oContext.lineWidth=4;oContext.strokeStyle='#135ed1';oContext.stroke();
+}
+
+//** -------------------------------------------------------------------
+/** Z bodů plánovače sestaví odkaz poskytovatele včetně pořadí zastávek.
+ * Při nedostatečném limitu vrátí prázdný odkaz. Neotevírá okno ani nevolá API.
+ */
+function plannedNavigationUrl(sProvider,oPlan) {
+    const aPositions=oPlan.positions;
+    const aStops=aPositions.slice(1,-1);
+    const nLimit=sProvider==='mapy'?15:isDrawerLayout()?3:9;
+    if(aStops.length>nLimit) return '';
+    const [nStartLat,nStartLon]=aPositions[0];
+    const [nEndLat,nEndLon]=aPositions.at(-1);
+    const oUrl=new URL(buildNavUrl(sProvider,{latitude:nEndLat,longitude:nEndLon},
+        oPlan.mode,{latitude:nStartLat,longitude:nStartLon},true));
+    if(sProvider==='mapy'&&oPlan.mode==='driving') oUrl.searchParams.set('routeType','car_fast');
+    if(aStops.length&&sProvider==='mapy') {
+        oUrl.searchParams.set('waypoints',aStops.map(([nLat,nLon])=>nLon+','+nLat).join(';'));
+    } else if(aStops.length) {
+        oUrl.searchParams.set('waypoints',aStops.map(aPoint=>aPoint.join(',')).join('|'));
+    }
+    return oUrl.toString();
+}
+
+//** -------------------------------------------------------------------
+/** Zobrazí ruční výběr navigace pro aktuální náhled. Externí aplikaci otevře až po volbě. */
+function openPlannedNavigation() {
+    if(!oRoutePreview) return;
+    const sMapy=plannedNavigationUrl('mapy',oRoutePreview);
+    const sGoogle=plannedNavigationUrl('google',oRoutePreview);
+    const hActions=document.createElement('div');
+    hActions.className='hc-navigation-form hc-navigation-route-dialog';
+    hActions.innerHTML=`<strong>${esc(hRouteText.textContent)}</strong>
+        <button type="button" class="primary" data-follow-planned>${esc(tr('Follow route'))}</button>
+        <div class="hc-navigation-provider-grid">
+            <button type="button" data-planned-provider="mapy">Mapy.com</button>
+            <button type="button" data-planned-provider="google"${sGoogle?'':' disabled'}>Google Maps</button>
+        </div>
+        ${sGoogle?'':`<small>${esc(tr('Google Maps cannot accept all waypoints on this device.'))}</small>`}`;
+    hActions.querySelector('[data-follow-planned]').onclick=()=>startRouteFollowing([oRoutePreview.points],tr('Plan route'));
+    hActions.querySelector('[data-planned-provider="mapy"]').onclick=()=>window.open(sMapy,'_blank','noopener,noreferrer');
+    hActions.querySelector('[data-planned-provider="google"]').onclick=()=>{
+        if(sGoogle) window.open(sGoogle,'_blank','noopener,noreferrer');
+    };
+    modal(tr('Choose navigation'),hActions);
+}
+
+//** -------------------------------------------------------------------
+/** Z pixelu mapy zjistí zásah vykreslené čáry i na dotyku. Používá poslední zobrazenou projekci. */
+function hitsPlannedRoute(nX,nY) {
+    if(!oRoutePreview||oFollowSession) return false;
+    const oContext=hRouteCanvas.getContext('2d');
+    const nRatio=Math.min(2,window.devicePixelRatio||1);
+    oContext.save();
+    oContext.lineWidth=28;
+    const bHit=oContext.isPointInStroke(nX*nRatio,nY*nRatio);
+    oContext.restore();
+    return bHit;
+}
+
+//** -------------------------------------------------------------------
+/** Z neúspěšné odpovědi a známé konfigurace sestaví lokalizovanou zprávu. Nemění stav. */
+function routeErrorMessage(nStatus,sError) {
+    if(sError==='route_not_found') return tr('No route found');
+    if(nStatus===429) return tr('Too many route requests. Try again shortly.');
+    if(nStatus===404||nStatus===405) return tr('Route calculation requires Shared App Core 0.31.7 or newer.');
+    const oMapy=mapProviders.find(oProvider=>oProvider.id==='mapy');
+    if(nStatus===503&&oMapy&&(!oMapy.enabled||!oMapy.configured)) {
+        return tr('Enable Mapy.com and set its API key in Shared App Core.');
+    }
+    return tr('Route preview unavailable');
+}
+
+//** -------------------------------------------------------------------
+/** Pro body a způsob dopravy zavolá Core. Starou odpověď ani výsledek zavřeného
+ * dialogu nezobrazí. Při úspěchu vykreslí náhled a přesune pohled na celou trasu.
+ */
+async function previewRoute(aPositions,sMode,hDialog,hStatus,oAbort) {
+    hStatus.textContent=tr('Calculating route…');
+    try {
+        const oResponse=await fetch(OC.generateUrl('/apps/hc_shared_app_core/api/v1/maps/route'),{
+            method:'POST',signal:oAbort.signal,credentials:'same-origin',cache:'no-store',
+            headers:{requesttoken:OC.requestToken,'Content-Type':'application/json'},
+            body:JSON.stringify({positions:aPositions,mode:sMode})
+        });
+        if(oAbort.signal.aborted||!hDialog.isConnected||!hDialog.getClientRects().length) return;
+        const oResult=await oResponse.json().catch(()=>null);
+        if(oAbort.signal.aborted||!hDialog.isConnected||!hDialog.getClientRects().length) return;
+        if(!oResponse.ok) {
+            hStatus.textContent=routeErrorMessage(oResponse.status,oResult?.error);
+            return;
+        }
+        if(!Array.isArray(oResult?.points)||oResult.points.length<2) throw new Error('Invalid route');
+        const sLocale=document.documentElement.lang||undefined;
+        const sKm=new Intl.NumberFormat(sLocale,{style:'unit',unit:'kilometer',maximumFractionDigits:2}).format(oResult.length/1000);
+        const nMinutes=Math.round(oResult.duration/60);
+        const sTime=nMinutes>=60
+            ? new Intl.NumberFormat(sLocale,{style:'unit',unit:'hour'}).format(Math.floor(nMinutes/60))+' '+(nMinutes%60)+' min'
+            : new Intl.NumberFormat(sLocale,{style:'unit',unit:'minute'}).format(nMinutes);
+        hRouteText.textContent=sKm+' · '+sTime;
+        oRoutePreview={...oResult,positions:aPositions,mode:sMode};
+        closeModal();
+        if(isDrawerLayout()) closeSidebar();
+        fitTrack({segments:[oResult.points]});
+    } catch {
+        if(!oAbort.signal.aborted&&hDialog.isConnected) hStatus.textContent=tr('Route preview unavailable');
+    }
+}
+
+//** -------------------------------------------------------------------
+/** Otevře plánování pro uložená místa nebo aktuální start. Bez stisknutí tlačítka
+ * nevolá směrovací službu. Zachovává i předání startu a cíle jiné aplikaci.
+ */
+function planRoute() {
+    if(!state.places.length) {
+        notifyWarning(tr('Save at least one place first.'));
+        return;
+    }
+    const sOptions=state.places.map(oPlace=>`<option value="${esc(String(oPlace.id))}">${esc(oPlace.icon||'📍')} ${esc(oPlace.name)}</option>`).join('');
+    modal(tr('Plan route'),`<div class="hc-navigation-form hc-navigation-route-dialog" id="route-plan">
+        <label>${esc(tr('Start'))}<select id="route-start"><option value="current">◎ ${esc(tr('Current location'))}</option>${sOptions}</select></label>
+        <div id="route-stops"></div>
+        <label>${esc(tr('Destination'))}<select id="route-end">${sOptions}</select></label>
+        <button type="button" id="route-add">${esc(tr('Add waypoint'))}</button>
+        <strong>${esc(tr('Travel mode'))}</strong>${modeChoices(state.settings.defaultTravelMode||'walking')}
+        <div class="hc-navigation-route-calculate">
+            <button type="button" id="route-preview" class="primary">${esc(tr('Calculate route in app'))}</button>
+            <small>${esc(tr('Routing uses Mapy.com API credits.'))}</small>
+            <p id="route-status" role="status"></p>
+        </div>
+        <details id="route-external">
+            <summary>${esc(tr('Open in external maps'))}</summary>
+            <button type="button" id="route-open">${esc(tr('Choose navigation'))}</button>
+        </details></div>`);
+    const hDialog=$('route-plan'),hStops=$('route-stops'),hStatus=$('route-status');
+    const hPreview=$('route-preview'),hAdd=$('route-add'),hOpen=$('route-open'),hExternal=$('route-external');
+    const fnFind=sId=>state.places.find(oPlace=>String(oPlace.id)===sId);
+    const fnInvalidate=()=>{
+        oRouteRequest?.abort();
+        hStatus.textContent='';
+        hPreview.disabled=false;
+        hExternal.hidden=hStops.children.length>0;
+        hAdd.disabled=hStops.children.length>=15;
+    };
+    hDialog.addEventListener('change',fnInvalidate);
+    hAdd.onclick=()=>{
+        if(hStops.children.length>=15) return;
+        const hStop=document.createElement('div');
+        hStop.className='hc-navigation-route-stop';
+        hStop.innerHTML=`<label>${esc(tr('Waypoint'))}<select>${sOptions}</select></label>
+            <button type="button" aria-label="${esc(tr('Remove waypoint'))}">×</button>`;
+        hStop.querySelector('button').onclick=()=>{hStop.remove();fnInvalidate();};
+        hStops.append(hStop);
+        fnInvalidate();
+        hStop.querySelector('select').focus();
+    };
+    hPreview.onclick=async()=>{
+        const sMode=selectedMode();
+        const sStart=$('route-start').value;
+        const aStops=[...hStops.querySelectorAll('select')].map(hField=>fnFind(hField.value));
+        const oEnd=fnFind($('route-end').value);
+        hPreview.disabled=true;
+        const oPending=new AbortController();
+        oRouteRequest?.abort();
+        oRouteRequest=oPending;
+        try {
+            if(sStart==='current') hStatus.textContent=tr('Getting location…');
+            const oStart=sStart==='current'?(freshNavigationOrigin()||await requestNavigationOrigin()):fnFind(sStart);
+            if(oPending.signal.aborted||!hDialog.isConnected||!hDialog.getClientRects().length) return;
+            if(!oStart) {hStatus.textContent=tr('GPS is not available');return;}
+            if(!oEnd||aStops.some(oStop=>!oStop)) return;
+            const aPositions=[oStart,...aStops,oEnd].map(oPlace=>[+oPlace.latitude,+oPlace.longitude]);
+            await previewRoute(aPositions,sMode,hDialog,hStatus,oPending);
+        } finally {
+            if(oRouteRequest===oPending) oRouteRequest=null;
+            if(!oPending.signal.aborted) hPreview.disabled=false;
+        }
+    };
+    hOpen.onclick=()=>{
+        if(hStops.children.length) return;
+        const oDest=fnFind($('route-end').value);
+        if(!oDest) return;
+        const sMode=selectedMode(),bCurrent=$('route-start').value==='current';
+        const oOrigin=bCurrent?freshNavigationOrigin():fnFind($('route-start').value)||null;
+        const sProvider=state.settings.navigationProvider||'ask';
+        if(oOrigin&&sProvider!=='ask'&&state.settings.directNavigation) {
+            launch(sProvider,oDest,sMode,oOrigin,false);
+            return;
+        }
+        navigationDialog(oDest,sMode,false,bCurrent,oOrigin);
+    };
+}
 function placeForm(p={},coords=null){
  const lat=coords?.lat??p.latitude??state.lat,lon=coords?.lon??p.longitude??state.lon,readOnly=p._access==='read',disabled=readOnly?'disabled':'',listDisabled=readOnly||(p.id&&p._shared&&!state.lists.some(l=>String(l.id)===String(p._coreListId)))?'disabled':'';
  const listOptions=state.lists.filter(l=>['owner','edit'].includes(l._access)||(!!p.id&&String(p.list_id||'')===String(l.id))).map(l=>`<option value="${l.id}" ${String(p.list_id||'')===String(l.id)?'selected':''}>${esc(l.name)}${l._shared?' ('+esc(tr('shared'))+')':''}</option>`).join('');
@@ -560,7 +1014,14 @@ async function openSharePopover(hAnchor,sType,sId,sName){
 }
 
 function shareDialog(type,id,name,anchor=document.activeElement){return openSharePopover(anchor,type,id,name)}
-function mapClientPointToCoordinates(nClientX,nClientY){const oRect=map.getBoundingClientRect(),z=state.zoom,nCx=lng2x(state.lon,z)*256,nCy=lat2y(state.lat,z)*256,nWorldX=nCx+(nClientX-oRect.left-oRect.width/2),nWorldY=nCy+(nClientY-oRect.top-oRect.height/2);return {latitude:y2lat(nWorldY/256,z),longitude:x2lng(nWorldX/256,z)}}
+//** -------------------------------------------------------------------
+/** Z bodu obrazovky vrátí zeměpisnou polohu i v otočené mapě. Stav nemění. */
+function mapClientPointToCoordinates(nClientX,nClientY) {
+    const oRect=map.getBoundingClientRect(),nZoom=state.zoom;
+    const {x:nX,y:nY}=unrotateOffset(nClientX-oRect.left-oRect.width/2,nClientY-oRect.top-oRect.height/2);
+    return {latitude:y2lat(lat2y(state.lat,nZoom)+nY/256,nZoom),
+        longitude:x2lng(lng2x(state.lon,nZoom)+nX/256,nZoom)};
+}
 function setPinMode(bEnabled){state.pinMode=!!bEnabled;app.classList.toggle('hc-navigation-pin-mode',state.pinMode);const oButton=$('hc-navigation-drop-pin');oButton?.classList.toggle('active',state.pinMode);oButton?.setAttribute('aria-pressed',state.pinMode?'true':'false');if(state.pinMode)$('hc-navigation-map-status').textContent=tr('Tap or click the map to place a pin.');else tileStatus()}
 function beginRelocatePlace(p){state.relocatingPlace=p;state.pinPoint={latitude:+p.latitude,longitude:+p.longitude};state.pinMode=false;state.lat=+p.latitude;state.lon=+p.longitude;state.zoom=Math.max(state.zoom,17);$('hc-navigation-relocate-name').textContent=p.name;$('hc-navigation-relocate-bar').hidden=false;app.classList.add('hc-navigation-relocating');renderMap();if(isDrawerLayout())closeSidebar();$('hc-navigation-map-status').textContent=tr('Drag the pin or click the map.')}
 function cancelRelocatePlace(){state.relocatingPlace=null;state.pinPoint=null;state.pinMode=false;$('hc-navigation-relocate-bar').hidden=true;app.classList.remove('hc-navigation-relocating');renderMap()}
@@ -583,25 +1044,78 @@ $('hc-navigation-add-list').onclick=()=>openList({});
 let oLocalPosition=null;
 /** Samostatný stav polohy; nesmí jej přepisovat stav dlaždic mapy. */
 function setLocationStatus(sText){const hStatus=$('hc-navigation-location-status');if(hStatus.textContent!==sText)hStatus.textContent=sText;hStatus.title=sText;hStatus.hidden=!sText;}
+//** -------------------------------------------------------------------
+/** Ze vzorku sdílené polohy odvodí směr pro stejný zdroj. Po změně zdroje začne nové měření. */
+function updateAccountHeading(oPosition) {
+    if(oAccountHeading.source!==oPosition.source.id) {
+        oAccountHeading.source=oPosition.source.id;
+        oAccountHeading.anchor=null;
+        oAccountHeading.angle=null;
+    }
+    updateTravelHeading(oAccountHeading,{
+        coords:{latitude:oPosition.lat,longitude:oPosition.lon,accuracy:oPosition.accuracy},
+        timestamp:oPosition.locatedAt
+    });
+}
+
 /** Přepne mapu na čerstvý vzorek účtu, nebo zpět na místní měření. */
-function applyAccountPosition(oPosition){const oPrevious=state.userPos;if(oPosition){const bChanged=!oPrevious?.source||oPrevious.source.id!==oPosition.source.id||oPrevious.lat!==oPosition.lat||oPrevious.lon!==oPosition.lon||oPrevious.accuracy!==oPosition.accuracy;state.userPos={lat:oPosition.lat,lon:oPosition.lon,accuracy:oPosition.accuracy,locatedAt:oPosition.locatedAt,source:oPosition.source};if(!oPrevious||followUserLocation){state.lat=state.userPos.lat;state.lon=state.userPos.lon;state.zoom=Math.max(state.zoom,16)}setLocationStatus(tr('Location source')+': '+oPosition.source.name+' · ±'+Math.round(oPosition.accuracy)+' m');if(bChanged||followUserLocation)renderMap();}else if(oPrevious?.source){state.userPos=null;if(oLocalPosition&&Date.now()-oLocalPosition.timestamp<=60000)applyTrackedPosition(oLocalPosition);else{setLocationStatus(tr('Getting location…'));renderMap();}}}
+function applyAccountPosition(oPosition){if(oFollowSession)return;const oPrevious=state.userPos;if(oPosition){updateAccountHeading(oPosition);const bChanged=!oPrevious?.source||oPrevious.source.id!==oPosition.source.id||oPrevious.lat!==oPosition.lat||oPrevious.lon!==oPosition.lon||oPrevious.accuracy!==oPosition.accuracy;state.userPos={lat:oPosition.lat,lon:oPosition.lon,accuracy:oPosition.accuracy,locatedAt:oPosition.locatedAt,source:oPosition.source};if(!oPrevious||followUserLocation){state.lat=state.userPos.lat;state.lon=state.userPos.lon;state.zoom=Math.max(state.zoom,16)}setLocationStatus(tr('Location source')+': '+oPosition.source.name+' · ±'+Math.round(oPosition.accuracy)+' m');if(bChanged||followUserLocation)renderMap();}else if(oPrevious?.source){state.userPos=null;if(oLocalPosition&&Date.now()-oLocalPosition.timestamp<=60000)applyTrackedPosition(oLocalPosition);else{setLocationStatus(tr('Getting location…'));renderMap();}}}
 /** Zpracuje místní GPS bez přepsání čerstvého zdroje účtu. */
-function applyTrackedPosition(pos){oLocalPosition=pos;if(oLivePanel?.ownPosition())return;const first=!state.userPos,now=Date.now(),accuracy=Number(pos.coords.accuracy)||null;state.userPos={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy,locatedAt:Number.isFinite(pos.timestamp)?pos.timestamp:0};if(first||followUserLocation){state.lat=state.userPos.lat;state.lon=state.userPos.lon;state.zoom=Math.max(state.zoom,16)}state.settings.lastLatitude=state.userPos.lat;state.settings.lastLongitude=state.userPos.lon;state.settings.lastAccuracy=accuracy;state.settings.lastLocatedAt=now;setLocationStatus(tr('Current location')+' · ±'+Math.round(accuracy||0)+' m');renderMap();if(now-lastLocationSyncAt>=30000){lastLocationSyncAt=now;void saveSettings().catch(e=>log.warn('hc_navigation: last position could not be synchronized',e))}}
+function applyTrackedPosition(pos){updateTravelHeading(oLocalHeading,pos);oLocalPosition=pos;if(oFollowSession)updateRouteFollowing(pos);else if(oLivePanel?.ownPosition())return;const first=!state.userPos,now=Date.now(),accuracy=Number(pos.coords.accuracy)||null;state.userPos={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy,locatedAt:Number.isFinite(pos.timestamp)?pos.timestamp:0};if(first||followUserLocation){state.lat=state.userPos.lat;state.lon=state.userPos.lon;state.zoom=Math.max(state.zoom,16)}state.settings.lastLatitude=state.userPos.lat;state.settings.lastLongitude=state.userPos.lon;state.settings.lastAccuracy=accuracy;state.settings.lastLocatedAt=now;setLocationStatus(tr('Current location')+' · ±'+Math.round(accuracy||0)+' m');renderMap();if(now-lastLocationSyncAt>=30000){lastLocationSyncAt=now;void saveSettings().catch(e=>log.warn('hc_navigation: last position could not be synchronized',e))}}
 function stopLocationTracking(){if(locationWatchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(locationWatchId);locationWatchId=null}}
 function startLocationTracking(center=false,automatic=true){if(!navigator.geolocation){if(!automatic)notifyWarning(tr('The browser does not support GPS.'));return}if(center)followUserLocation=true;if(locationWatchId!==null){if(center&&state.userPos){state.lat=state.userPos.lat;state.lon=state.userPos.lon;state.zoom=Math.max(state.zoom,16);renderMap()}return}setLocationStatus(tr('Getting location…'));locationWatchId=navigator.geolocation.watchPosition(applyTrackedPosition,err=>{if(oLivePanel?.ownPosition())return;setLocationStatus(tr('GPS is not available'));if(!automatic)notifyError(tr('Could not get the location: {error}',{error:err.message}))},{enableHighAccuracy:isDrawerLayout(),timeout:20000,maximumAge:isDrawerLayout()?5000:60000})}
-async function locate(automatic=false){followUserLocation=true;const oPosition=await oLivePanel?.refreshOwn();if(oPosition){applyAccountPosition(oPosition);return;}startLocationTracking(true,automatic)}
+async function locate(automatic=false){followUserLocation=true;if(oFollowSession){startLocationTracking(true,automatic);return;}const oPosition=await oLivePanel?.refreshOwn();if(oPosition){applyAccountPosition(oPosition);return;}startLocationTracking(followUserLocation,automatic)}
 $('hc-navigation-locate').onclick=locate;$('hc-navigation-locate-map').onclick=locate;$('hc-navigation-drop-pin').onclick=()=>{if(state.relocatingPlace)cancelRelocatePlace();else setPinMode(!state.pinMode)};
-function zoomAtMapPoint(nClientX,nClientY,nRequestedZoom){const oRect=map.getBoundingClientRect(),nOldZoom=state.zoom,nNewZoom=Math.max(2,Math.min(zoomLimit(),Math.round(nRequestedZoom)));if(nNewZoom===nOldZoom)return;const nOffsetX=nClientX-oRect.left-oRect.width/2,nOffsetY=nClientY-oRect.top-oRect.height/2,nWorldX=lng2x(state.lon,nOldZoom)*256+nOffsetX,nWorldY=lat2y(state.lat,nOldZoom)*256+nOffsetY,nScale=Math.pow(2,nNewZoom-nOldZoom);state.lon=x2lng((nWorldX*nScale-nOffsetX)/256,nNewZoom);state.lat=y2lat((nWorldY*nScale-nOffsetY)/256,nNewZoom);state.zoom=nNewZoom;renderMap();mapController?.refresh('zoomEnd')}
+//** -------------------------------------------------------------------
+/** Změní měřítko kolem zadaného bodu obrazovky a zachová jeho zeměpisnou polohu. */
+function zoomAtMapPoint(nClientX,nClientY,nRequestedZoom) {
+    const nOldZoom=state.zoom,nNewZoom=Math.max(2,Math.min(zoomLimit(),Math.round(nRequestedZoom)));
+    if(nNewZoom===nOldZoom) return;
+    const oRect=map.getBoundingClientRect();
+    const {x:nX,y:nY}=unrotateOffset(nClientX-oRect.left-oRect.width/2,nClientY-oRect.top-oRect.height/2);
+    const nFactor=2**(nNewZoom-nOldZoom);
+    state.lon=x2lng(lng2x(state.lon,nNewZoom)+nX*(nFactor-1)/256,nNewZoom);
+    state.lat=y2lat(lat2y(state.lat,nNewZoom)+nY*(nFactor-1)/256,nNewZoom);
+    state.zoom=nNewZoom;
+    renderMap();
+    mapController?.refresh('zoomEnd');
+}
 const activePointers=new Map();let dragStart=null,pinchStart=null,relocateDrag=null,wheelDelta=0,mapPointerOrigin=null,bSuppressMapClick=false;
 function pointerMidpoint(){const a=[...activePointers.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}
 function pointerDistance(){const a=[...activePointers.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
 /** Zahájí posun nebo pinch mapy; vstup PointerEvent, mění stav ukazatelů a potlačuje klik po gestu. */
 const fnMapPointerDown=oEvent=>{const hRelocateMarker=(/** @type {any} */(oEvent.target)).closest('[data-relocate-marker]');if(hRelocateMarker&&state.relocatingPlace){oEvent.preventDefault();relocateDrag=oEvent.pointerId;bSuppressMapClick=true;map.setPointerCapture?.(oEvent.pointerId);return}if((/** @type {any} */(oEvent.target)).closest('button'))return;followUserLocation=false;mapPointerOrigin={x:oEvent.clientX,y:oEvent.clientY};bSuppressMapClick=false;activePointers.set(oEvent.pointerId,{x:oEvent.clientX,y:oEvent.clientY});map.setPointerCapture?.(oEvent.pointerId);if(activePointers.size===1){dragStart={x:oEvent.clientX,y:oEvent.clientY,lat:state.lat,lon:state.lon,zoom:state.zoom};pinchStart=null}else if(activePointers.size===2){bSuppressMapClick=true;const oMid=pointerMidpoint();pinchStart={distance:Math.max(1,pointerDistance()),zoom:state.zoom,midX:oMid.x,midY:oMid.y};dragStart=null}};
-const fnMapPointerMove=e=>{if(relocateDrag===e.pointerId&&state.relocatingPlace){state.pinPoint=mapClientPointToCoordinates(e.clientX,e.clientY);renderMarkers();return}if(!activePointers.has(e.pointerId))return;if(mapPointerOrigin&&Math.hypot(e.clientX-mapPointerOrigin.x,e.clientY-mapPointerOrigin.y)>6)bSuppressMapClick=true;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size>=2&&pinchStart){const oMid=pointerMidpoint(),nTargetZoom=Math.max(2,Math.min(zoomLimit(),Math.round(pinchStart.zoom+Math.log2(pointerDistance()/pinchStart.distance))));if(nTargetZoom!==state.zoom)zoomAtMapPoint(oMid.x,oMid.y,nTargetZoom);const z=state.zoom,nCx=lng2x(state.lon,z)*256-(oMid.x-pinchStart.midX),nCy=lat2y(state.lat,z)*256-(oMid.y-pinchStart.midY);state.lon=x2lng(nCx/256,z);state.lat=y2lat(nCy/256,z);pinchStart.midX=oMid.x;pinchStart.midY=oMid.y;renderMap();return}if(activePointers.size===1&&dragStart){const z=dragStart.zoom,nCx=lng2x(dragStart.lon,z)*256-(e.clientX-dragStart.x),nCy=lat2y(dragStart.lat,z)*256-(e.clientY-dragStart.y);state.lon=x2lng(nCx/256,z);state.lat=y2lat(nCy/256,z);renderMap()}};
+const fnMapPointerMove=e=>{if(relocateDrag===e.pointerId&&state.relocatingPlace){state.pinPoint=mapClientPointToCoordinates(e.clientX,e.clientY);renderMarkers();return}if(!activePointers.has(e.pointerId))return;if(mapPointerOrigin&&Math.hypot(e.clientX-mapPointerOrigin.x,e.clientY-mapPointerOrigin.y)>6)bSuppressMapClick=true;activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activePointers.size>=2&&pinchStart){const oMid=pointerMidpoint(),nTargetZoom=Math.max(2,Math.min(zoomLimit(),Math.round(pinchStart.zoom+Math.log2(pointerDistance()/pinchStart.distance))));if(nTargetZoom!==state.zoom)zoomAtMapPoint(oMid.x,oMid.y,nTargetZoom);const oMove=unrotateOffset(oMid.x-pinchStart.midX,oMid.y-pinchStart.midY);const z=state.zoom,nCx=lng2x(state.lon,z)*256-oMove.x,nCy=lat2y(state.lat,z)*256-oMove.y;state.lon=x2lng(nCx/256,z);state.lat=y2lat(nCy/256,z);pinchStart.midX=oMid.x;pinchStart.midY=oMid.y;renderMap();return}if(activePointers.size===1&&dragStart){const oMove=unrotateOffset(e.clientX-dragStart.x,e.clientY-dragStart.y);const z=dragStart.zoom,nCx=lng2x(dragStart.lon,z)*256-oMove.x,nCy=lat2y(dragStart.lat,z)*256-oMove.y;state.lon=x2lng(nCx/256,z);state.lat=y2lat(nCy/256,z);renderMap()}};
 const finishMapPointer=e=>{if(relocateDrag===e.pointerId){relocateDrag=null;if(state.pinPoint){state.lat=+state.pinPoint.latitude;state.lon=+state.pinPoint.longitude;renderMap()}if(map.hasPointerCapture?.(e.pointerId))map.releasePointerCapture?.(e.pointerId);return}activePointers.delete(e.pointerId);if(map.hasPointerCapture?.(e.pointerId))map.releasePointerCapture?.(e.pointerId);if(activePointers.size===1){const oPoint=[...activePointers.values()][0];dragStart={x:oPoint.x,y:oPoint.y,lat:state.lat,lon:state.lon,zoom:state.zoom};pinchStart=null}else if(activePointers.size===0){dragStart=null;pinchStart=null;mapController?.refresh('moveEnd')}};
 /** Klik do mapy: pin a relokace mají přednost; jinak vybere viditelnou GPS čáru. Vstup MouseEvent, bez návratu. */
-const fnMapClick=oEvent=>{if(bSuppressMapClick||oEvent.target.closest('button,.hc-navigation-map-identity,.hc-navigation-map-controls,.hc-navigation-map-status,.hc-navigation-attribution,.hc-navigation-relocate-bar,.hc-navigation-track-details'))return;if(!state.pinMode&&!state.relocatingPlace){const oRect=map.getBoundingClientRect();oTracksPanel?.pick(oEvent.clientX-oRect.left,oEvent.clientY-oRect.top);return;}state.pinPoint=mapClientPointToCoordinates(oEvent.clientX,oEvent.clientY);if(state.relocatingPlace){state.lat=+state.pinPoint.latitude;state.lon=+state.pinPoint.longitude;renderMap();return}setPinMode(false);renderMap();openPinPoint()};
+const fnMapClick=oEvent=>{
+    if(bSuppressMapClick||oEvent.target.closest('button,.hc-navigation-map-identity,.hc-navigation-map-controls,.hc-navigation-map-status,.hc-navigation-attribution,.hc-navigation-relocate-bar,.hc-navigation-track-details,.hc-navigation-planned-summary,.hc-navigation-follow-panel')) return;
+    if(!state.pinMode&&!state.relocatingPlace) {
+        const oRect=map.getBoundingClientRect();
+        const nX=oEvent.clientX-oRect.left,nY=oEvent.clientY-oRect.top;
+        if(hitsPlannedRoute(nX,nY)) openPlannedNavigation();
+        else oTracksPanel?.pick(nX,nY);
+        return;
+    }
+    state.pinPoint=mapClientPointToCoordinates(oEvent.clientX,oEvent.clientY);
+    if(state.relocatingPlace) {
+        state.lat=+state.pinPoint.latitude;
+        state.lon=+state.pinPoint.longitude;
+        renderMap();
+        return;
+    }
+    setPinMode(false);
+    renderMap();
+    openPinPoint();
+};
 const fnMapWheel=e=>{e.preventDefault();followUserLocation=false;wheelDelta+=e.deltaY;if(Math.abs(wheelDelta)<60)return;zoomAtMapPoint(e.clientX,e.clientY,state.zoom+(wheelDelta<0?1:-1));wheelDelta=0};
+fnListen(hCompass,'click',()=>{
+    state.settings.headingUp=state.settings.headingUp!==true;
+    const nHeading=(state.userPos?.source?oAccountHeading:oLocalHeading).angle;
+    if(state.settings.headingUp&&nHeading!==null) nMapHeading=nHeading;
+    renderMap();
+    schedulePreferenceSave();
+});
 fnListen(map,'pointerdown',fnMapPointerDown);fnListen(map,'pointermove',fnMapPointerMove);fnListen(map,'pointerup',finishMapPointer);fnListen(map,'pointercancel',finishMapPointer);fnListen(map,'click',fnMapClick);fnListen(map,'wheel',fnMapWheel,{passive:false});
 document.querySelectorAll('.hc-navigation-menu [data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.hc-navigation-menu button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.filter=b.dataset.filter;state.selectedList=null;renderAll();if(isDrawerLayout())closeSidebar()});
 const pop=$('hc-navigation-layer-popover');
@@ -933,10 +1447,11 @@ function createSettingsContent(){
   {id:'directNavigation',label:tr('Open the default app immediately after clicking Navigate'),type:'checkbox',value:!!state.settings.directNavigation},
   {id:'customNavigationUrl',label:tr('Custom URL template'),type:'text',value:state.settings.customNavigationUrl||'',placeholder:'https://…?lat={lat}&lon={lon}&mode={mode}'},
   {id:'digitalZoom',label:tr('Digital zoom (20–22)'),type:'checkbox',value:state.settings.digitalZoom!==false},
+  {id:'compassOpacity',label:tr('Compass opacity (%)'),type:'number',value:state.settings.compassOpacity??60,min:20,max:100,step:1},
   {id:'defaultZoom',label:tr('Default map zoom'),type:'number',value:state.zoom,min:2,max:nDisplayZoom,step:1},
  ]);fnGroupSettingsFields(settingsFormController.element,[
   {title:tr('Navigation'),ids:['navigationProvider','defaultTravelMode','directNavigation','customNavigationUrl']},
-  {title:tr('Map appearance'),ids:['digitalZoom','defaultZoom']}
+  {title:tr('Map appearance'),ids:['digitalZoom','defaultZoom','compassOpacity']}
  ]);oFormHost.append(settingsFormController.element);
  const hDigital=settingsFormController.element.querySelector('[name="digitalZoom"]');
  const hZoom=settingsFormController.element.querySelector('[name="defaultZoom"]');
@@ -975,13 +1490,13 @@ async function offerMapyKey(){const input=$('s-mapy-key'),button=$('s-mapy-key-o
 async function openAbout(){if(!(await core.about.getPolicy(APP).catch(()=>null))?.canViewAbout)return;modal(tr('About application'),`<div id="hc-navigation-about-host"></div>`);activeAbout=core.about.mount($('hc-navigation-about-host'),{app:{id:APP},heading:tr('About application')});}
 function schedulePreferenceSave(){window.clearTimeout(preferenceSaveTimer);preferenceSaveTimer=window.setTimeout(()=>{preferenceSaveTimer=null;void saveSettings().catch(oError=>notifyError(oError instanceof Error?oError.message:String(oError)))},500)}
 function openSettings(){if(oSettingsDialog)return;closeModal(true);const oContent=createSettingsContent();oSettingsDialog=modal(tr('Settings'),oContent);const oGeneral=$('s-panel-general'),oOpacity=$('s-overlay-opacity'),oOpacityValue=$('s-overlay-opacity-value');activeAbout=core.about.mount($('hc-navigation-about-host'),{app:{id:APP},heading:tr('About application')});void fnMountAppAboutPreference(oGeneral,core,APP,tr);oOpacity.oninput=()=>{oOpacityValue.textContent=oOpacity.value+' %';state.settings.overlayOpacity=Number(oOpacity.value);applyOverlayOpacity();schedulePreferenceSave()};$('s-map-cache').onclick=()=>core.maps.cache.openSettings();$('s-map-diagnostics-refresh').onclick=()=>void loadMapDiagnostics();void loadMapDiagnostics();const hSave=$('s-save');hSave.onclick=async()=>{if(hSave.disabled)return;if(!settingsFormController?.validate()){const hInvalid=oGeneral.querySelector(':invalid,[aria-invalid="true"]')?.closest('.hc-navigation-settings-category');
-if(hInvalid)hInvalid.openTab();else oContent.querySelector('.hc-nav-card')?.click();return;}const oValues=settingsFormController.values();state.settings.navigationProvider=String(oValues.navigationProvider||'ask');state.settings.defaultTravelMode=String(oValues.defaultTravelMode||'walking');state.settings.directNavigation=!!oValues.directNavigation;state.settings.customNavigationUrl=String(oValues.customNavigationUrl||'').trim();const hRecord=$('s-record-sharing'),hShared=$('s-show-shared');const bRecord=hRecord?hRecord.checked:!!state.settings.recordWhileSharing,bShared=hShared?hShared.checked:state.settings.showSharedLocations!==false;state.settings.overlayOpacity=Math.max(20,Math.min(100,Number(oOpacity.value)||88));const bDigital=!!oValues.digitalZoom;const nNewZoom=Math.max(2,Math.min(bDigital?nDisplayZoom:nNativeZoom,Math.round(Number(oValues.defaultZoom)||14)));applyOverlayOpacity();hSave.disabled=true;try{const hMedia=oGeneral.querySelector('.hc-navigation-photo-config');
+if(hInvalid)hInvalid.openTab();else oContent.querySelector('.hc-nav-card')?.click();return;}const oValues=settingsFormController.values();state.settings.navigationProvider=String(oValues.navigationProvider||'ask');state.settings.defaultTravelMode=String(oValues.defaultTravelMode||'walking');state.settings.directNavigation=!!oValues.directNavigation;state.settings.customNavigationUrl=String(oValues.customNavigationUrl||'').trim();const hRecord=$('s-record-sharing'),hShared=$('s-show-shared');const bRecord=hRecord?hRecord.checked:!!state.settings.recordWhileSharing,bShared=hShared?hShared.checked:state.settings.showSharedLocations!==false;state.settings.overlayOpacity=Math.max(20,Math.min(100,Number(oOpacity.value)||88));const nCompassOpacity=Number(oValues.compassOpacity)||60;const bDigital=!!oValues.digitalZoom;const nNewZoom=Math.max(2,Math.min(bDigital?nDisplayZoom:nNativeZoom,Math.round(Number(oValues.defaultZoom)||14)));applyOverlayOpacity();hSave.disabled=true;try{const hMedia=oGeneral.querySelector('.hc-navigation-photo-config');
 if(hMedia?.commitFolder && !await hMedia.commitFolder()){oContent.querySelector('.hc-nav-card[data-media]')?.click();return;}
 const sPhotoStartup=hMedia?.querySelector('[name="photoStartup"]')?.value;
-window.clearTimeout(preferenceSaveTimer);preferenceSaveTimer=null;await saveSettings({recordWhileSharing:bRecord,showSharedLocations:bShared,digitalZoom:bDigital,defaultZoom:nNewZoom,...(sPhotoStartup?{photoStartup:sPhotoStartup}:{})});
+window.clearTimeout(preferenceSaveTimer);preferenceSaveTimer=null;await saveSettings({recordWhileSharing:bRecord,showSharedLocations:bShared,digitalZoom:bDigital,compassOpacity:nCompassOpacity,defaultZoom:nNewZoom,...(sPhotoStartup?{photoStartup:sPhotoStartup}:{})});
 if(sPhotoStartup)oPhotoPanel?.setStartup(sPhotoStartup);
-state.settings.digitalZoom=bDigital;state.zoom=nNewZoom;state.settings.recordWhileSharing=bRecord;state.settings.showSharedLocations=bShared;oLivePanel?.setVisibility(bShared);if(!bRecord)oHistoryPanel?.stopLinked();renderMap();notifySuccess(tr('Saved.'))}catch(oError){notifyError(oError instanceof Error?oError.message:String(oError))}finally{hSave.disabled=false}}}
-async function saveSettings(oExtra={}){await settingsClient.save({mapLayer:state.layer,digitalZoom:state.settings.digitalZoom!==false,defaultZoom:state.zoom,navigationProvider:state.settings.navigationProvider,defaultTravelMode:state.settings.defaultTravelMode,directNavigation:!!state.settings.directNavigation,customNavigationUrl:state.settings.customNavigationUrl||'',overlayOpacity:state.settings.overlayOpacity||88,lastLatitude:state.settings.lastLatitude,lastLongitude:state.settings.lastLongitude,lastAccuracy:state.settings.lastAccuracy,lastLocatedAt:state.settings.lastLocatedAt,...(oTracksPanel?.preferences()||{}),...oExtra})}
+state.settings.digitalZoom=bDigital;state.settings.compassOpacity=nCompassOpacity;state.zoom=nNewZoom;state.settings.recordWhileSharing=bRecord;state.settings.showSharedLocations=bShared;oLivePanel?.setVisibility(bShared);if(!bRecord)oHistoryPanel?.stopLinked();renderMap();notifySuccess(tr('Saved.'))}catch(oError){notifyError(oError instanceof Error?oError.message:String(oError))}finally{hSave.disabled=false}}}
+async function saveSettings(oExtra={}){await settingsClient.save({mapLayer:state.layer,headingUp:state.settings.headingUp===true,compassOpacity:state.settings.compassOpacity??60,digitalZoom:state.settings.digitalZoom!==false,defaultZoom:state.zoom,navigationProvider:state.settings.navigationProvider,defaultTravelMode:state.settings.defaultTravelMode,directNavigation:!!state.settings.directNavigation,customNavigationUrl:state.settings.customNavigationUrl||'',overlayOpacity:state.settings.overlayOpacity||88,lastLatitude:state.settings.lastLatitude,lastLongitude:state.settings.lastLongitude,lastAccuracy:state.settings.lastAccuracy,lastLocatedAt:state.settings.lastLocatedAt,...(oTracksPanel?.preferences()||{}),...oExtra})}
 
 
 //** -------------------------------------------------------------------
@@ -1002,11 +1517,11 @@ function focusPhotoGroup(nX,nY,nStep) {
 }
 
 const fnDocumentClick=e=>{const target=/** @type {any} */(e.target),pickerClick=!!target.closest?.('.hc-shared-app-core-picker,.hc-shared-app-core-picker__result,.hc-shared-app-core-picker__results,.hc-shared-app-core-picker__chip');if(activePlaceMenu&&!activePlaceMenu.contains(target)&&!pickerClick)closePlaceMenu();if(!pop.hidden&&!pop.contains(target)&&!layerButton()?.contains(target)){fnCloseLayerPopover()}if(searchResults&&!searchResults.hidden&&!target.closest('.hc-navigation-search-wrap'))hideSearchResults()};fnListen(document,'click',fnDocumentClick);
-function createCoreMapDriver(){const oListeners=new Map();const fEmit=sEvent=>(oListeners.get(sEvent)||new Set()).forEach(fn=>fn());return {getCenter:()=>({lat:state.lat,lon:state.lon}),getZoom:()=>state.zoom,getBounds:()=>{const oRect=map.getBoundingClientRect(),nScale=256*Math.pow(2,state.zoom),nCx=lng2x(state.lon,state.zoom)*256,nCy=lat2y(state.lat,state.zoom)*256;return {north:y2lat((nCy-oRect.height/2)/256,state.zoom),south:y2lat((nCy+oRect.height/2)/256,state.zoom),west:x2lng((nCx-oRect.width/2)/256,state.zoom),east:x2lng((nCx+oRect.width/2)/256,state.zoom)}},setView:(oCenter,nZoom)=>{fEmit('movestart');state.lat=oCenter.lat;state.lon=oCenter.lon;if(Number.isFinite(nZoom))state.zoom=Math.max(2,Math.min(zoomLimit(),Math.round(nZoom)));renderMap();fEmit('moveend')},zoomIn:()=>{fEmit('zoomstart');state.zoom=Math.min(zoomLimit(),state.zoom+1);renderMap();fEmit('zoomend')},zoomOut:()=>{fEmit('zoomstart');state.zoom=Math.max(2,state.zoom-1);renderMap();fEmit('zoomend')},invalidateSize:()=>renderMap(),on:(sEvent,fn)=>{const oSet=oListeners.get(sEvent)||new Set();oSet.add(fn);oListeners.set(sEvent,oSet)},off:(sEvent,fn)=>oListeners.get(sEvent)?.delete(fn),destroy:()=>oListeners.clear()}}
-async function init(){try{core.about.register({id:APP,name:tr('Places & Navigation'),version:String(app.dataset.appVersion||''),repository:'https://github.com/hacesoft/Places-and-Navigation',releaseNotes:'https://github.com/hacesoft/Places-and-Navigation/tree/HEAD/release',documentation:'https://github.com/hacesoft/Places-and-Navigation#readme'});fnListen($('hc-navigation-map-settings'),'click',fnOpenApplicationMenu);fnListen($('hc-navigation-app-menu'),'click',fnOpenApplicationMenu);await refreshMapProviders();const s=await settingsClient.load();fnMountCards(s.cardOrder);state.layer=layers[s.mapLayer]?s.mapLayer:'osm';if(layers[state.layer]?.requiresMapy&&!mapyAvailable){state.layer='osm';notifyWarning(tr('The selected map layer requires Mapy.com in Shared App Core. Open map cache/settings to configure the provider.'))}state.zoom=Math.max(2,Math.min(s.digitalZoom===false?nNativeZoom:nDisplayZoom,Math.round(+s.defaultZoom||14)));const hasSavedValues=s.lastLatitude!==null&&s.lastLatitude!==undefined&&s.lastLatitude!==''&&s.lastLongitude!==null&&s.lastLongitude!==undefined&&s.lastLongitude!=='',savedLat=hasSavedValues?Number(s.lastLatitude):NaN,savedLon=hasSavedValues?Number(s.lastLongitude):NaN,hasSavedPosition=Number.isFinite(savedLat)&&Number.isFinite(savedLon)&&savedLat>=-90&&savedLat<=90&&savedLon>=-180&&savedLon<=180;if(hasSavedPosition){state.lat=savedLat;state.lon=savedLon;state.zoom=Math.max(state.zoom,16)}state.settings={digitalZoom:s.digitalZoom!==false,recordWhileSharing:s.recordWhileSharing===true,showSharedLocations:s.showSharedLocations!==false,navigationProvider:s.navigationProvider||'ask',defaultTravelMode:s.defaultTravelMode||'walking',directNavigation:!!s.directNavigation,customNavigationUrl:s.customNavigationUrl||'',overlayOpacity:Number(s.overlayOpacity)||88,lastLatitude:hasSavedPosition?savedLat:null,lastLongitude:hasSavedPosition?savedLon:null,lastAccuracy:s.lastAccuracy!==null&&Number.isFinite(Number(s.lastAccuracy))?Number(s.lastAccuracy):null,lastLocatedAt:s.lastLocatedAt!==null&&Number.isFinite(Number(s.lastLocatedAt))?Number(s.lastLocatedAt):null};applyOverlayOpacity();mapController=core.maps.mount(map,{driver:createCoreMapDriver(),center:{lat:state.lat,lon:state.lon},zoom:state.zoom,home:{lat:state.lat,lon:state.lon},controls:{zoom:false,home:false,gps:false,compass:false}});await mapController.addLayer({id:'hc_navigation_domain',attach:()=>{},update:()=>renderMap(),detach:()=>{},destroy:()=>{}});layoutController=core.layout.observe(app,{heightMode:'viewport',topOffset:50,onResize:()=>{syncVisualViewport();if(!isDrawerLayout())closeSidebar();mapController?.refresh('resize')}});syncVisualViewport();fnMountSidebarResize();await reload();if(!document.contains(app))return;oTracksPanel=window.HcNavigationTracks({host:$('hc-navigation-tracks'),map,tracks:core.tracks,elevationLookup:async aPositions=>{const oResponse=await fetch(OC.generateUrl('/apps/hc_shared_app_core/api/v1/maps/elevation'),{method:'POST',cache:'no-store',headers:{requesttoken:OC.requestToken,'Content-Type':'application/json'},body:JSON.stringify({positions:aPositions})});if(!oResponse.ok)throw new Error('ELEVATION_UNAVAILABLE');const oData=await oResponse.json();return oData.heights;},storage:fnTrackStorage(),dialog:modal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user','group'],multiple:false,placeholder:tr('Find user or group')});return activePicker},confirmRemove:sName=>core.dialogs.confirm({title:tr('Remove track'),message:sName,confirmLabel:tr('Delete'),cancelLabel:tr('Cancel'),danger:true}),cardPreferences:{widthPercent:s.trackCardWidthPercent,heightPercent:s.trackCardHeightPercent,width:s.trackCardWidth,height:s.trackCardHeight,opacity:s.trackCardOpacity,axis:s.trackChartAxis,layout:s.trackChartLayout,showBreaks:s.trackChartShowBreaks,histogram:s.trackChartHistogram},translate:tr,fit:fitTrack,project:projectTrackPoint,revealPosition:revealTrackPosition,openDetail:()=>{if(isDrawerLayout())closeSidebar()},focusMap:()=>{if(isDrawerLayout())closeSidebar()},focusList:()=>{const hModule=$('hc-navigation-module-tracks');if(hModule)hModule.open=true;/* Mobilní výsuvný panel se sám neotevírá. */},refresh:()=>renderMap()});lifecycleCleanups.push(()=>oTracksPanel?.destroy());if(window.HcNavigationPhotos){
+function createCoreMapDriver(){const oListeners=new Map();const fEmit=sEvent=>(oListeners.get(sEvent)||new Set()).forEach(fn=>fn());return {getCenter:()=>({lat:state.lat,lon:state.lon}),getZoom:()=>state.zoom,getBounds:()=>{const {width:nWidth,height:nHeight}=mapEnvelope(map.clientWidth,map.clientHeight),nCx=lng2x(state.lon,state.zoom)*256,nCy=lat2y(state.lat,state.zoom)*256;return {north:y2lat((nCy-nHeight/2)/256,state.zoom),south:y2lat((nCy+nHeight/2)/256,state.zoom),west:x2lng((nCx-nWidth/2)/256,state.zoom),east:x2lng((nCx+nWidth/2)/256,state.zoom)}},setView:(oCenter,nZoom)=>{fEmit('movestart');state.lat=oCenter.lat;state.lon=oCenter.lon;if(Number.isFinite(nZoom))state.zoom=Math.max(2,Math.min(zoomLimit(),Math.round(nZoom)));renderMap();fEmit('moveend')},zoomIn:()=>{fEmit('zoomstart');state.zoom=Math.min(zoomLimit(),state.zoom+1);renderMap();fEmit('zoomend')},zoomOut:()=>{fEmit('zoomstart');state.zoom=Math.max(2,state.zoom-1);renderMap();fEmit('zoomend')},invalidateSize:()=>renderMap(),on:(sEvent,fn)=>{const oSet=oListeners.get(sEvent)||new Set();oSet.add(fn);oListeners.set(sEvent,oSet)},off:(sEvent,fn)=>oListeners.get(sEvent)?.delete(fn),destroy:()=>oListeners.clear()}}
+async function init(){try{core.about.register({id:APP,name:tr('Places & Navigation'),version:String(app.dataset.appVersion||''),repository:'https://github.com/hacesoft/Places-and-Navigation',releaseNotes:'https://github.com/hacesoft/Places-and-Navigation/tree/HEAD/release',documentation:'https://github.com/hacesoft/Places-and-Navigation#readme'});fnListen($('hc-navigation-map-settings'),'click',fnOpenApplicationMenu);fnListen($('hc-navigation-app-menu'),'click',fnOpenApplicationMenu);await refreshMapProviders();const s=await settingsClient.load();fnMountCards(s.cardOrder);state.layer=layers[s.mapLayer]?s.mapLayer:'osm';if(layers[state.layer]?.requiresMapy&&!mapyAvailable){state.layer='osm';notifyWarning(tr('The selected map layer requires Mapy.com in Shared App Core. Open map cache/settings to configure the provider.'))}state.zoom=Math.max(2,Math.min(s.digitalZoom===false?nNativeZoom:nDisplayZoom,Math.round(+s.defaultZoom||14)));const hasSavedValues=s.lastLatitude!==null&&s.lastLatitude!==undefined&&s.lastLatitude!==''&&s.lastLongitude!==null&&s.lastLongitude!==undefined&&s.lastLongitude!=='',savedLat=hasSavedValues?Number(s.lastLatitude):NaN,savedLon=hasSavedValues?Number(s.lastLongitude):NaN,hasSavedPosition=Number.isFinite(savedLat)&&Number.isFinite(savedLon)&&savedLat>=-90&&savedLat<=90&&savedLon>=-180&&savedLon<=180;if(hasSavedPosition){state.lat=savedLat;state.lon=savedLon;state.zoom=Math.max(state.zoom,16)}state.settings={headingUp:s.headingUp===true,compassOpacity:Math.max(20,Math.min(100,Number(s.compassOpacity)||60)),digitalZoom:s.digitalZoom!==false,recordWhileSharing:s.recordWhileSharing===true,showSharedLocations:s.showSharedLocations!==false,navigationProvider:s.navigationProvider||'ask',defaultTravelMode:s.defaultTravelMode||'walking',directNavigation:!!s.directNavigation,customNavigationUrl:s.customNavigationUrl||'',overlayOpacity:Number(s.overlayOpacity)||88,lastLatitude:hasSavedPosition?savedLat:null,lastLongitude:hasSavedPosition?savedLon:null,lastAccuracy:s.lastAccuracy!==null&&Number.isFinite(Number(s.lastAccuracy))?Number(s.lastAccuracy):null,lastLocatedAt:s.lastLocatedAt!==null&&Number.isFinite(Number(s.lastLocatedAt))?Number(s.lastLocatedAt):null};applyOverlayOpacity();mapController=core.maps.mount(map,{driver:createCoreMapDriver(),center:{lat:state.lat,lon:state.lon},zoom:state.zoom,home:{lat:state.lat,lon:state.lon},controls:{zoom:false,home:false,gps:false,compass:false}});await mapController.addLayer({id:'hc_navigation_domain',attach:()=>{},update:()=>renderMap(),detach:()=>{},destroy:()=>{}});layoutController=core.layout.observe(app,{heightMode:'viewport',topOffset:50,onResize:()=>{syncVisualViewport();if(!isDrawerLayout())closeSidebar();mapController?.refresh('resize')}});syncVisualViewport();fnMountSidebarResize();await reload();if(!document.contains(app))return;oTracksPanel=window.HcNavigationTracks({host:$('hc-navigation-tracks'),map,tracks:core.tracks,elevationLookup:async aPositions=>{const oResponse=await fetch(OC.generateUrl('/apps/hc_shared_app_core/api/v1/maps/elevation'),{method:'POST',cache:'no-store',headers:{requesttoken:OC.requestToken,'Content-Type':'application/json'},body:JSON.stringify({positions:aPositions})});if(!oResponse.ok)throw new Error('ELEVATION_UNAVAILABLE');const oData=await oResponse.json();return oData.heights;},storage:fnTrackStorage(),dialog:modal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user','group'],multiple:false,placeholder:tr('Find user or group')});return activePicker},confirmRemove:sName=>core.dialogs.confirm({title:tr('Remove track'),message:sName,confirmLabel:tr('Delete'),cancelLabel:tr('Cancel'),danger:true}),cardPreferences:{widthPercent:s.trackCardWidthPercent,heightPercent:s.trackCardHeightPercent,width:s.trackCardWidth,height:s.trackCardHeight,opacity:s.trackCardOpacity,axis:s.trackChartAxis,layout:s.trackChartLayout,showBreaks:s.trackChartShowBreaks,histogram:s.trackChartHistogram},translate:tr,fit:fitTrack,followRoute:startRouteFollowing,project:projectTrackPoint,revealPosition:revealTrackPosition,openDetail:()=>{if(isDrawerLayout())closeSidebar()},focusMap:()=>{if(isDrawerLayout())closeSidebar()},focusList:()=>{const hModule=$('hc-navigation-module-tracks');if(hModule)hModule.open=true;/* Mobilní výsuvný panel se sám neotevírá. */},refresh:()=>renderMap()});lifecycleCleanups.push(()=>oTracksPanel?.destroy());if(window.HcNavigationPhotos){
  const oPhotoDriver=createCoreMapDriver();
  oPhotoPanel=window.HcNavigationPhotos({hMap:map,hHost:$('hc-navigation-photos'),sUid:String(app.dataset.userId||''),sStartup:s.photoStartup,fnApi:api,fnTr:tr,fnBounds:oPhotoDriver.getBounds,fnProject:projectTrackPoint,
- fnZoom:oPhotoDriver.getZoom,fnFocus:focusPhotoGroup,fnResize:renderMap,fnDialog:modal,fnRide:()=>oTracksPanel?.photoRange?.()});
+ fnZoom:oPhotoDriver.getZoom,fnHeading:()=>nMapHeading,fnFocus:focusPhotoGroup,fnResize:renderMap,fnDialog:modal,fnRide:()=>oTracksPanel?.photoRange?.()});
  lifecycleCleanups.push(()=>oPhotoPanel?.destroy());
 }
 if(window.HcNavigationLiveLocation){const aIndicators=[...app.querySelectorAll('.hc-navigation-version-row')].map(hHost=>{const hIndicator=document.createElement('span');hIndicator.className='hc-navigation-live-indicator';hIndicator.dataset.kind='live';hIndicator.setAttribute('role','img');hIndicator.hidden=true;hHost.append(hIndicator);return hIndicator;});oLivePanel=window.HcNavigationLiveLocation({accountId:String(app.dataset.userId||''),onOwnPosition:applyAccountPosition,host:$('hc-navigation-live'),quickHost:$('hc-navigation-live-quick'),familyHost:$('hc-navigation-family-start'),showShared:state.settings.showSharedLocations,onStarted:fnGuard=>{if(state.settings.recordWhileSharing&&oHistoryPanel)return oHistoryPanel.startLinked(()=>state.settings.recordWhileSharing&&fnGuard());},onStopped:()=>oHistoryPanel?.stopLinked(),map,translate:tr,api,project:projectTrackPoint,focus:oPoint=>{state.lat=Math.max(-85.05112878,Math.min(85.05112878,oPoint.lat));state.lon=oPoint.lon;followUserLocation=false;renderMap();if(isDrawerLayout())closeSidebar();},dialog:modal,closeDialog:closeModal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user'],multiple:false,placeholder:tr('Find user or group')});return activePicker;},confirm:(sTitle,sMessage)=>core.dialogs.confirm({title:sTitle,message:sMessage,confirmLabel:tr('Start location sharing'),cancelLabel:tr('Cancel')}),notify:sMessage=>notifyWarning(sMessage),indicators:aIndicators});lifecycleCleanups.push(()=>oLivePanel?.destroy());}if(window.HcNavigationHistory&&window.HcNavigationLiveSampling){const aIndicators=[...app.querySelectorAll('.hc-navigation-version-row')].map(hHost=>{const hIndicator=document.createElement('span');hIndicator.className='hc-navigation-live-indicator';hIndicator.dataset.kind='history';hIndicator.setAttribute('role','img');hIndicator.hidden=true;hHost.append(hIndicator);return hIndicator;});oHistoryPanel=window.HcNavigationHistory({host:$('hc-navigation-history'),quickHost:$('hc-navigation-history-quick'),map,translate:tr,api,project:projectTrackPoint,focus:oPoint=>{state.lat=Math.max(-85.05112878,Math.min(85.05112878,oPoint.lat));state.lon=oPoint.lon;followUserLocation=false;renderMap();if(isDrawerLayout())closeSidebar();},dialog:modal,closeDialog:closeModal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user'],multiple:false,placeholder:tr('Find user or group')});return activePicker;},confirm:(sTitle,sMessage)=>core.dialogs.confirm({title:sTitle,message:sMessage,confirmLabel:sTitle,cancelLabel:tr('Cancel')}),notify:sMessage=>notifyWarning(sMessage),indicators:aIndicators});lifecycleCleanups.push(()=>oHistoryPanel?.destroy());}if(window.HcNavigationFamily){oFamilyPanel=window.HcNavigationFamily({host:$('hc-navigation-family'),noticeHost:$('hc-navigation-module-people').querySelector('summary'),translate:tr,api,groupHistory:fnOpenGroupHistory,groupSettings:sId=>oLivePanel?.openSettings(sId),groupLive:sId=>oLivePanel?.openFamily(sId),showHistory:(sId,sOwner)=>{if(oHistoryPanel){fnOpenPeopleSection('hc-navigation-module-history');oHistoryPanel.showFamily(sId,sOwner);}},dialog:modal,closeDialog:closeModal,picker:hHost=>{activePicker=core.picker.create(hHost,{endpoint:OC.generateUrl('/apps/'+APP+'/api/picker'),types:['user'],multiple:false,placeholder:tr('Find user or group')});return activePicker;},confirm:(sTitle,sMessage)=>core.dialogs.confirm({title:sTitle,message:sMessage,confirmLabel:sTitle,cancelLabel:tr('Cancel')})});lifecycleCleanups.push(()=>oFamilyPanel?.destroy());}const hOverview=$('hc-navigation-sharing-overview');hOverview.hidden=true;fnListen(hOverview,'click',fnOpenSharingOverview);startLocationTracking(isDrawerLayout()||!hasSavedPosition,true);requestAnimationFrame(()=>{if(document.contains(app))mapController?.refresh()})}catch(oError){log.error('hc_navigation: initialization failed',oError);$('hc-navigation-map-status').textContent=tr('Error loading application');notifyError(oError instanceof Error?oError.message:String(oError));throw oError}}

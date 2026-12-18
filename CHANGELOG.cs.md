@@ -1,5 +1,25 @@
 # Přehled změn
 
+## 1.8.17 (2026-12-17)
+
+- Akce Sledovat trasu u plánované trasy a v detailu jízdy ukazuje zbývající vzdálenost, směr pokračování, sjetí z trasy a dosažení cíle. Vyhodnocení běží z místního GPS v otevřené aplikaci.
+
+## 1.8.16 (2026-12-17)
+
+- Klepnutí na vypočtenou trasu nebo tlačítko Spustit navigaci otevře výběr Mapy.com a Google Maps. Odkaz předá start, cíl, způsob dopravy a průjezdní body.
+
+## 1.8.15 (2026-12-17)
+
+- Hlavní tlačítko Vypočítat trasu v aplikaci zobrazí výsledek na mapě Navigace. Odkazy do externích map mají samostatnou rozbalovací sekci. Plánovač rozlišuje nedostupný výpočet, chybějící nastavení a vyčerpaný limit požadavků.
+
+## 1.8.14 (2026-12-16)
+
+- Dialog Naplánovat trasu nově zobrazuje náhled z Mapy.com s délkou, odhadem času a až 15 průjezdními body. Náhled používá Core 0.31.7 a spotřebovává kredity podle tarifu Mapy.com.
+
+## 1.8.13 (2026-12-16)
+
+- Na mobilu tlačítko růžice přepíná sever nahoře a směr pohybu nahoře. Ruční posun pozastaví sledování a Moje poloha ho obnoví. Průhlednost růžice nastavíte ve Vzhledu mapy.
+
 ## 1.8.12 (2026-12-15)
 
 - Nativní migrace fotografií uvádí názvy tabulek přímo, aby je Publisher mohl při kontrole CP21 porovnat s databází. Tabulky, sloupce a indexy mají stejnou definici.
