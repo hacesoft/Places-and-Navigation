@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace OCA\HcNavigation\Service;
 use OCP\IDBConnection;
+use OCP\IConfig;
 use OCP\IUserSession;
 use OCP\IUserManager;
 use OCP\IGroupManager;
@@ -11,7 +12,8 @@ use OCP\Files\NotFoundException;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
 use OCP\Share\IManager;
-/** 2026-12-06 / 1.1.7: trvalé soubory v AppData a serverová ACL.
+/** 2026-12-25 / 1.9.8: osobní výběr tras v mapě.
+ * 2026-12-06 / 1.1.7: trvalé soubory v AppData a serverová ACL.
  * Předpony: o objekt, a pole, s řetězec, n číslo, b bool, m smíšený typ.
  * Originál se nikdy nemění; odstranění je logické (obnovitelné administrátorem).
  */
@@ -20,7 +22,7 @@ final class TrackService {
     private const ACL='hc_nav_track_acl';
     private const MAX_BYTES=8388608;
     /** Vstup: nativní služby Nextcloudu; bez zápisu. */
-    public function __construct(private IDBConnection $oDb,private IAppData $oData,private IUserSession $oSession,private IUserManager $oUsers,private IGroupManager $oGroups,private ILockingProvider $oLocks,private IManager $oShares) {}
+    public function __construct(private IDBConnection $oDb,private IAppData $oData,private IUserSession $oSession,private IUserManager $oUsers,private IGroupManager $oGroups,private ILockingProvider $oLocks,private IManager $oShares,private IConfig $oConfig) {}
     /** Identita výhradně z autentizované relace; jinak 403. */
     private function uid(): string {return $this->oSession->getUser()?->getUID()??throw new \RuntimeException('Access denied.',403);}
     /** Serializuje změny stejného vlastníka/trasy. Vstup logický klíč a callback; vrací výsledek, vždy uvolní zámek. */
@@ -80,11 +82,42 @@ final class TrackService {
     /** Načte pouze vlastní a sdílené řádky; nepřenáší ACL ostatních uživatelů. */
     public function listing(): array {
         $sUid=$this->uid();$aGroups=$this->oGroups->getUserGroupIds($this->oSession->getUser());$aRows=array_column($this->rows(self::TRACKS,['owner'=>$sUid,'deleted'=>false]),null,'id');
+        $aVisible=array_fill_keys($this->visibleIds($sUid), true);
         $aGrants=$this->rows(self::ACL,['target_type'=>'user','target_id'=>$sUid]);
         foreach($aGroups as $sGroup)$aGrants=array_merge($aGrants,$this->rows(self::ACL,['target_type'=>'group','target_id'=>$sGroup]));
         foreach($aGrants as $aGrant){$sId=$aGrant['track_id'];if(!isset($aRows[$sId])){$aRow=$this->rows(self::TRACKS,['id'=>$sId,'deleted'=>false])[0]??null;if($aRow)$aRows[$sId]=$aRow;}}
-        $aResult=[];foreach($aRows as $aRow){$sPermission=$this->permission($aRow,$sUid,$aGroups);if($sPermission!==null){$aRow['permission']=$sPermission;$aResult[]=$aRow;}}
+        $aResult=[];foreach($aRows as $aRow){$sPermission=$this->permission($aRow,$sUid,$aGroups);if($sPermission!==null){$aRow['permission']=$sPermission;$aRow['visible']=isset($aVisible[$aRow['id']]);$aResult[]=$aRow;}}
         usort($aResult,static fn(array $aLeft,array $aRight):int=>strcasecmp($aLeft['name'],$aRight['name'])?:strcmp($aLeft['id'],$aRight['id']));return $aResult;
+    }
+
+    //** -------------------------------------------------------------------
+    /** Načte uložené identifikátory viditelných tras. Starší účty začínají prázdným výběrem. */
+    private function visibleIds(string $sUid): array {
+        $mIds = json_decode($this->oConfig->getUserValue($sUid, 'hc_navigation', 'visible_track_ids', '[]'), true);
+        return is_array($mIds) ? array_values(array_filter($mIds, 'is_string')) : [];
+    }
+
+    //** -------------------------------------------------------------------
+    /** Sloučí změnu osobního výběru a ověří oprávnění k zapínaným trasám. */
+    public function saveVisibility(array $aShown, array $aHidden, bool $bClear): void {
+        if (count($aShown) + count($aHidden) > 48) {
+            throw new \InvalidArgumentException('Track import limit reached');
+        }
+        foreach (array_merge($aShown, $aHidden) as $mId) {
+            if (!is_string($mId) || !preg_match('/^[a-f0-9]{32}$/D', $mId)) {
+                throw new \InvalidArgumentException('Invalid file.');
+            }
+        }
+        $sUid = $this->uid();
+        $this->locked('visibility:'.$sUid, function () use ($aShown, $aHidden, $bClear, $sUid): void {
+            $aAvailable = array_column($this->listing(), 'id');
+            $aVisible = $bClear ? [] : array_intersect($this->visibleIds($sUid), $aAvailable);
+            $aVisible = array_unique(array_merge(array_diff($aVisible, $aHidden), array_intersect($aShown, $aAvailable)));
+            if (count($aVisible) > 1024) {
+                throw new \InvalidArgumentException('Track import limit reached');
+            }
+            $this->oConfig->setUserValue($sUid, 'hc_navigation', 'visible_track_ids', json_encode(array_values($aVisible), JSON_THROW_ON_ERROR));
+        });
     }
     /** Uloží přesný originál po kontrole velikosti/formátu; jeden záznam na segmentový track index. */
     public function create(string $sFilename,string $sName,int $nIndex,string $sEncoded): array {

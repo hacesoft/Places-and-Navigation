@@ -1,4 +1,7 @@
 <?php
+/* 2026-12-26 / 1.9.14: nezávislé nastavení hranic více zemí. */
+/* 2026-12-25 / 1.9.12: nezávislé nastavení viditelnosti hranic krajů. */
+/* 2026-12-25 / 1.9.10: osobní předvolba hranic krajů v mapě. */
 /* 2026-12-16 / 1.8.13: mobilní orientace mapy podle pohybu. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.10: předvolba zobrazení fotografií po otevření. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
 /* 2026-12-15 / 1.8.9: volitelný zoom, časové meze médií a práce s cache. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
@@ -19,6 +22,7 @@ use OCP\IUserSession;
 
 class SettingsService {
     public const NAMESPACE = 'hc_navigation';
+    public const BOUNDARY_COUNTRIES = ['cz', 'sk', 'at', 'de', 'nl', 'gr', 'hr', 'hu'];
     public function __construct(private IConfig $config, private IUserSession $userSession, private IL10N $l) {}
     private function uid(): string { return $this->userSession->getUser()?->getUID() ?? ''; }
     private const CARDS=['places','tracks','photos','people'];
@@ -46,11 +50,41 @@ class SettingsService {
         $value = $this->config->getUserValue($this->uid(), Application::APP_ID, $key, '');
         return $value !== '' && is_numeric($value) ? (float)$value : null;
     }
+
+    //** -------------------------------------------------------------------
+    /** Uloží jedinou osobní volbu vrstvy hranic ČR. */
+    public function setCzechRegions(bool $bVisible): bool {
+        return $this->setRegionBoundaries('cz', $bVisible);
+    }
+
+    //** -------------------------------------------------------------------
+    /**
+     * Zapíše viditelnost hranic pro jednu podporovanou zemi v účtu.
+     * @param string $sCountry Kód země z katalogu.
+     * @param bool $bVisible Nová viditelnost.
+     * @return bool Uložená viditelnost.
+     */
+    public function setRegionBoundaries(string $sCountry, bool $bVisible): bool {
+        if (!in_array($sCountry, self::BOUNDARY_COUNTRIES, true)) {
+            throw new \InvalidArgumentException('region_boundaries_unavailable');
+        }
+        $sKey = $sCountry === 'cz' ? 'show_czech_regions' : 'show_region_boundaries_'.$sCountry;
+        $this->config->setUserValue($this->uid(), Application::APP_ID, $sKey, $bVisible ? '1' : '0');
+        return $bVisible;
+    }
     /** Načte nastavení přihlášeného uživatele; vrátí pole bez zápisu. */
     public function load(): array {
+        $sUid = $this->uid();
+        $aBoundaries = [];
+        foreach (self::BOUNDARY_COUNTRIES as $sCountry) {
+            $sKey = $sCountry === 'cz' ? 'show_czech_regions' : 'show_region_boundaries_'.$sCountry;
+            $aBoundaries[$sCountry] = $this->config->getUserValue($sUid, Application::APP_ID, $sKey, '0') === '1';
+        }
         return [
+            'regionBoundaries' => $aBoundaries,
             'cardOrder' => $this->order(),
             'mapLayer' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'map_layer', 'osm'),
+            'showCzechRegions' => $aBoundaries['cz'],
             'photoStartup' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'photo_startup', 'last'),
             'headingUp' => $this->config->getUserValue($this->uid(), Application::APP_ID, 'heading_up', '0')==='1',
             'compassOpacity' => (int)$this->config->getUserValue($this->uid(), Application::APP_ID, 'compass_opacity', '60'),
@@ -100,6 +134,9 @@ class SettingsService {
         $sPhotoStartup = $aValues['photoStartup'] ?? null;
         if (in_array($sPhotoStartup, ['last', 'hidden'], true)) {
             $this->config->setUserValue($sUid, Application::APP_ID, 'photo_startup', $sPhotoStartup);
+        }
+        if (is_bool($aValues['showCzechRegions'] ?? null)) {
+            $this->setCzechRegions($aValues['showCzechRegions']);
         }
         foreach (['headingUp'=>'heading_up','digitalZoom'=>'digital_zoom','recordWhileSharing'=>'record_while_sharing','showSharedLocations'=>'show_shared_locations'] as $sField=>$sKey) if (isset($aValues[$sField]) && is_bool($aValues[$sField])) $this->config->setUserValue($sUid, Application::APP_ID, $sKey, $aValues[$sField] ? '1' : '0');
         if (isset($aValues['compassOpacity']) && is_numeric($aValues['compassOpacity'])) {

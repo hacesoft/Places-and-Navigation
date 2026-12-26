@@ -23,6 +23,8 @@ Util::addScript('hc_navigation', 'location-history');
 Util::addScript('hc_navigation', 'family');
 Util::addScript('hc_navigation', 'photos');
 Util::addScript('hc_navigation', 'route-follow');
+Util::addScript('hc_navigation', 'transit');
+Util::addScript('hc_navigation', 'czech-regions');
 Util::addScript('hc_navigation', 'app');
 ?>
 <div

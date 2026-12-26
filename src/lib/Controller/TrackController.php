@@ -8,7 +8,8 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
-/** 2026-12-06 / 1.1.7: autentizované API GPS tras, standardní CSRF.
+/** 2026-12-25 / 1.9.8: uložení osobní viditelnosti tras.
+ * 2026-12-06 / 1.1.7: autentizované API GPS tras, standardní CSRF.
  * Předpony o objekt, s řetězec, a pole, n číslo, fn funkce, b bool. Parametry endpointů jsou smluvní klíče.
  */
 final class TrackController extends Controller {
@@ -18,6 +19,16 @@ final class TrackController extends Controller {
     private function run(\Closure $fnAction): Response {try{return $fnAction();}catch(\InvalidArgumentException $oError){return new DataResponse(['error'=>$oError->getMessage()],400);}catch(\RuntimeException $oError){$nCode=$oError->getCode();if(!in_array($nCode,[403,404,409,413],true))throw $oError;return new DataResponse(['error'=>$oError->getMessage()],$nCode);}}
     /** Vrátí dostupné trasy. */
     #[NoAdminRequired] public function index(): Response {return $this->run(fn()=>new DataResponse(['items'=>$this->oService->listing()]));}
+
+    //** -------------------------------------------------------------------
+    /** Zapíše změny výběru, případně celý osobní výběr vyprázdní. */
+    #[NoAdminRequired]
+    public function visibility(array $shown = [], array $hidden = [], bool $clear = false): Response {
+        return $this->run(function () use ($shown, $hidden, $clear): Response {
+            $this->oService->saveVisibility($shown, $hidden, $clear);
+            return new DataResponse(['ok' => true]);
+        });
+    }
     /** Uloží originál a metadata; validace v službě. */
     #[NoAdminRequired] public function create(string $filename='',string $name='',int $trackIndex=0,string $data=''): Response {return $this->run(fn()=>new DataResponse($this->oService->create($filename,$name,$trackIndex,$data)));}
     /** Vrátí originál jen po kontrole oprávnění; bez cache. */

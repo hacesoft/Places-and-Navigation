@@ -1,5 +1,83 @@
 # Přehled změn
 
+## 2.0.0 (2026-12-26)
+
+Souhrn změn pro uživatele aktualizující z verze 1.8.17.
+
+- **Navigace na libovolnou adresu.** Z výsledku hledání otevřete plánovač s předvyplněným cílem. Adresu můžete zadat i přímo v plánovači. Po výpočtu lze trasu sledovat podle GPS v otevřené aplikaci nebo předat externí navigaci.
+- **Veřejná doprava na mapě.** Zapněte zastávky a linky podle země a zdroje. Přibyly přednastavené zdroje v Česku, na Slovensku, v Rakousku, v Řecku, Chorvatsku a Maďarsku, odkazy pro další země, celostátní české zastávky a podpora trajektů podle dostupných dat.
+- **Vlastní dopravní zdroje.** Importujte GTFS ZIP či GeoJSON, připojte soubor ze svého Nextcloudu nebo nastavte vzdálenou adresu. Vlastní oblasti i nastavení přenesete v JSONu. Klíče API se ukládají zvlášť a do přenosu se nezahrnují.
+- **Přehled přípravy dat.** Plánovač Nextcloudu připravuje místní mapové výřezy a webové zdroje kontroluje na pozadí. V nastavení vidíte stav všech zapnutých souborových zdrojů a měřená procenta. Při výpadku zůstávají poslední dostupná data. Overpass má samostatnou mezipaměť a vlastní stav.
+- **Čitelnější zastávky a linky.** Při najetí nebo klepnutí uvidíte označení linek. Popisky lze připnout. Podle preference vykreslíte linky jednotlivými barvami, jednou společnou barvou nebo zobrazíte jen zastávky. U nedostupných zdrojů lze zobrazit příčinu a zopakovat načtení.
+- **Regionální hranice osmi zemí.** Samostatné přepínače pro Česko, Slovensko, Rakousko, Německo, Nizozemsko, Řecko, Chorvatsko a Maďarsko. Aplikace načítá přibalenou geometrii po zemích. České souřadnice jsou v čitelném víceřádkovém JSONu.
+- **GPS trasy podle výběru.** Trasy jsou při prvním použití skryté a účet si pamatuje, které jste zapnuli. Ukládání dopravních voleb se sjednotilo s hlavním tlačítkem Uložit.
+
+Pro Nextcloud 35 s PHP 8.3+ a zapnutým HC Shared App Core 0.31.7+. Dopravní data jsou mapová vrstva. Jízdní řády a aktuální odjezdy ověřujte u poskytovatele.
+
+## 1.9.14 (2026-12-26)
+
+- Přidány hranice pro osm zemí a zdroje pro Athény, Chorvatsko a Budapešť. Průběh přípravy všech zapnutých zdrojů se zobrazuje i mimo oblast mapy.
+
+## 1.9.13 (2026-12-26)
+
+- Veřejná doprava zobrazuje fázi přípravy a měřená procenta. Výpadek Overpassu je ve vlastních podrobnostech. České zdroje a přepínač hranic krajů mají společnou záložku.
+
+## 1.9.12 (2026-12-25)
+
+- Hlavní tlačítko Uložit ukládá i upravené zdroje veřejné dopravy. Hranice krajů se načítají přes rozhraní Nextcloudu a jejich viditelnost se ukládá samostatně.
+
+## 1.9.11 (2026-12-25)
+
+- Po prvním použití připraví Nextcloud cron dlaždice pro všechny povolené souborové zdroje GTFS a GeoJSON. Mapa je dál čte z disku. Webové zdroje včetně těch s klíčem se obnovují podmíněně a při výpadku zůstávají poslední platné výřezy.
+
+## 1.9.10 (2026-12-25)
+
+- Volitelná vrstva hranic všech 14 krajů ČR. Data ČÚZK jsou přibalena k aplikaci a volba zobrazení se ukládá k účtu.
+
+## 1.9.9 (2026-12-25)
+
+- Časové limity Overpassu platí pouze pro dotazovaný výřez. Mapa rozliší nevyžádaný výřez, předchozí chybu a zobrazení dříve uložených dat po neúspěšné obnově.
+
+## 1.9.8 (2026-12-25)
+
+- GPS trasy začínají skryté a zapnuté trasy se ukládají k účtu. Hlášení dopravy jde rozbalit myší a zobrazuje příčinu výpadku odděleně od atribuce. Přidány celostátní zastávky autobusů, MHD a železnice s místním indexem.
+
+## 1.9.7 (2026-12-24)
+
+- V nastavení veřejné dopravy lze linky barevně rozlišit, kreslit jednou barvou nebo skrýt. Zastávky se při velkém počtu vybírají z celého výřezu. Stavový panel uvádí názvy nedostupných zdrojů.
+
+## 1.9.6 (2026-12-24)
+
+- Značky a popisky zastávek se rozmisťují bez překryvu. Stav dopravy je nad měřítkem. Linky se stejnou barvou zdroje se rozlišují a GTFS zachová všechny linky vedené stejnou trasou.
+
+## 1.9.5 (2026-12-24)
+
+- Veřejné i importované GTFS se převádějí do místních mapových výřezů. Plánovač kontroluje veřejné archivy podmíněným HTTP požadavkem. Linky používají vlastní barvu a společné úseky se vykreslují souběžnými pruhy.
+
+## 1.9.4 (2026-12-24)
+
+- Kliknutí připne popisek dopravní linky pro snímek obrazovky. Při výpadku Overpassu zůstává dostupná vrstva jízdních řádů, chyba je v rozbalitelných podrobnostech a opakování se týká jen neúspěšného zdroje.
+
+## 1.9.3 (2026-12-23)
+
+- Opraveno stahování IDS JMK, přidána disková cache veřejných GTFS a oddělené načítání OpenStreetMap. Dopravní mapa má jednotné zastávky s názvy a popisky linek při najetí nebo klepnutí.
+
+## 1.9.2 (2026-12-23)
+
+- Předvyplněné adresy ověřených GTFS zdrojů, viditelné odkazy ke stažení a registraci, přímý import GTFS/GeoJSON a konkrétní chyby zdrojů veřejné dopravy.
+
+## 1.9.1 (2026-12-23)
+
+- Přepínatelná vrstva veřejné dopravy s regionálními zdroji, zastávkami a trasami. Uživatelská konfigurace podporuje vlastní regiony, OpenStreetMap, GeoJSON a GTFS.
+
+## 1.9.0 (2026-12-23)
+
+- Vydání navazuje na verzi 1.8.18. Zahrnuje plánování trasy na zadanou adresu a sledování trasy podle GPS přímo v aplikaci.
+
+## 1.8.18 (2026-12-22)
+
+- Do cíle trasy lze zadat adresu i bez uložených míst. Z výsledku hledání lze otevřít plánovač s předvyplněným cílem.
+
 ## 1.8.17 (2026-12-17)
 
 - Akce Sledovat trasu u plánované trasy a v detailu jízdy ukazuje zbývající vzdálenost, směr pokračování, sjetí z trasy a dosažení cíle. Vyhodnocení běží z místního GPS v otevřené aplikaci.

@@ -1,3 +1,4 @@
+/* 2026-12-25 / 1.9.8: zapamatování osobního výběru tras. Předpona p příslib. */
 /* 2026-12-17 / 1.8.17: vlastní sledování vypočtené nebo uložené trasy. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
 /* 2026-12-16 / 1.8.13: rozpoznání přechodu mezi kopiemi otočené mapy. Předpony o objekt, h prvek, s text, n číslo, a pole, b příznak, fn funkce. */
 /* 2026-12-14 / 1.8.0: samostatná vrstva fotografií a její index. Předpony s text, n číslo, a pole, o objekt, h prvek či stream, b logická hodnota, fn funkce, m smíšený typ. */
@@ -44,7 +45,7 @@ window.HcNavigationTracks = function (oOptions) {
  }
  let aCompared=null,aComparePoints=[];
  const oStorage=oOptions.storage;
- const aEntries=[]; let oOpenTools=null,oFocused=null,nRenderZoom=0,nFlashStart=null,nFlashFrame=0,oSelected=null, oCursor=null, bBusy=false, bDestroyed=false,nPageStart=0,nNextPage=null;const aPageHistory=[];
+ const aEntries=[];let aPageIds=[],pVisibility=Promise.resolve(); let oOpenTools=null,oFocused=null,nRenderZoom=0,nFlashStart=null,nFlashFrame=0,oSelected=null, oCursor=null, bBusy=false, bDestroyed=false,nPageStart=0,nNextPage=null;const aPageHistory=[];
  let fnDisposeGraphs=()=>{};
  const aColors=['#1769e0','#c62828','#087f5b','#9c27b0','#d15c00','#00838f'];
  /** Vytvoří DOM prvek s bezpečným textem; vrací prvek, nemění okolní DOM. */
@@ -65,7 +66,7 @@ window.HcNavigationTracks = function (oOptions) {
  /** Vytvoří přístupný kompaktní checkbox s popiskem; vrací vstup pro synchronizaci stavu. */
  function selectionCheck(sKey,fnChange){const hLabel=element('label'),hCheck=element('input');hCheck.type='checkbox';hCheck.onchange=()=>fnChange(hCheck.checked);hLabel.append(hCheck,element('span',fnTr(sKey)));hSelection.append(hLabel);return hCheck;}
  hSelection.setAttribute('role','group');hSelection.setAttribute('aria-label',fnTr('Selected tracks'));
- const hSelectAll=selectionCheck('Select all',bChecked=>setSelection(bChecked?'all':'none')),hSelectNone=selectionCheck('Deselect all',bChecked=>setSelection(bChecked?'none':'all')),hInvert=selectionCheck('Invert selection',()=>setSelection('invert'));
+ const hSelectAll=selectionCheck('Select all',bChecked=>setSelection(bChecked?'all':'none')),hSelectNone=selectionCheck('Deselect all',()=>setSelection('none')),hInvert=selectionCheck('Invert selection',()=>setSelection('invert'));
  const hPages=element('div');hPages.className='hc-navigation-track-pages';
  const hPrevious=button('Previous page',()=>{if(bBusy||!aPageHistory.length)return;void restore(aPageHistory.pop());}),hNext=button('Next page',()=>{if(bBusy||nNextPage===null)return;aPageHistory.push(nPageStart);void restore(nNextPage);});
  hPages.hidden=true;hPages.append(hPrevious,hNext);hHost.append(hHeader,hInput,hStatus,hSelection,hList,hSummary,hPages);hMap.append(hDetails);
@@ -116,7 +117,7 @@ window.HcNavigationTracks = function (oOptions) {
  /** Fokus z levého menu: zviditelní jen tuto trasu, případně přizpůsobí mapu; zachová ostatní výběr. */
  function focusTrack(oEntry,bFromMap=false){
   oFocused=oEntry;
-  if(!bFromMap){oEntry.visible=true;const nIndex=aEntries.indexOf(oEntry),hCheck=hList.querySelectorAll('.hc-navigation-track-row input[type=checkbox]')[nIndex];if(hCheck)hCheck.checked=true;updateTotals();oOptions.focusMap?.();if(!fitsViewport(oEntry.track))fnFit(oEntry.track);}
+  if(!bFromMap){if(!oEntry.visible){oEntry.visible=true;saveVisibility([oEntry]);}const nIndex=aEntries.indexOf(oEntry),hCheck=hList.querySelectorAll('.hc-navigation-track-row input[type=checkbox]')[nIndex];if(hCheck)hCheck.checked=true;updateTotals();oOptions.focusMap?.();if(!fitsViewport(oEntry.track))fnFit(oEntry.track);}
   else{oOptions.focusList?.();}
   syncFocus(bFromMap);if(bFromMap){const hActive=hList.querySelector('.hc-navigation-track-row.is-focused');if(hActive)requestAnimationFrame(()=>{if(!bDestroyed&&oFocused===oEntry)hActive.scrollIntoView({block:'nearest',inline:'nearest'});});}
   flash();fnRefresh();
@@ -212,7 +213,7 @@ window.HcNavigationTracks = function (oOptions) {
   closeTools();hList.replaceChildren();
   for(const oEntry of aEntries){
    const hRow=element('div');hRow.className='hc-navigation-track-row';
-   const hCheck=element('input');hCheck.type='checkbox';hCheck.checked=oEntry.visible;hCheck.setAttribute('aria-label',oEntry.name);hCheck.onchange=()=>{oEntry.visible=hCheck.checked;updateTotals();fnRefresh();};
+   const hCheck=element('input');hCheck.type='checkbox';hCheck.checked=oEntry.visible;hCheck.setAttribute('aria-label',oEntry.name);hCheck.onchange=()=>{oEntry.visible=hCheck.checked;saveVisibility([oEntry]);updateTotals();fnRefresh();};
    const hName=button('Show on map',()=>focusTrack(oEntry));hName.className='hc-navigation-track-name';hName.ondblclick=oEvent=>{oEvent.preventDefault();beginRename(oEntry,hName);};hName.textContent=oEntry.name;hName.title=oEntry.name;hName.dataset.trackFocus=String(oFocused===oEntry);if(oEntry.track.recovered){hName.textContent='⚠ '+fnTr('Invalid file')+' · '+oEntry.name;hName.title+=' · '+fnTr('Invalid file')+' · '+fnTr('Recovered FIT: completeness and checksum cannot be verified.');hName.classList.add('hc-navigation-track-invalid');}hName.style.borderInlineStart='4px solid '+oEntry.color;
    const hColor=element('input');hColor.type='color';hColor.value=oEntry.color;hColor.setAttribute('aria-label',fnTr('Track color'));hColor.oninput=()=>{oEntry.color=hColor.value;hName.style.borderInlineStartColor=oEntry.color;if(aCompared?.includes(oEntry))renderDetail();fnRefresh();};
    const hTools=element('div');hTools.className='hc-navigation-track-tools';hTools.hidden=true;
@@ -269,7 +270,18 @@ window.HcNavigationTracks = function (oOptions) {
   if(aCompared&&(aCompared.length!==aVisible.length||aCompared.some(oEntry=>!aVisible.includes(oEntry)))){aCompared=null;renderDetail();}
  }
  /** Změní viditelnost všech tras podle režimu, bez změny originálů a detailu. */
- function setSelection(sMode){for(const oEntry of aEntries)oEntry.visible=sMode==='all'||(sMode==='invert'&&!oEntry.visible);hList.querySelectorAll('.hc-navigation-track-row input[type=checkbox]').forEach((hCheck,nIndex)=>{hCheck.checked=aEntries[nIndex].visible;});updateTotals();fnRefresh();}
+ function setSelection(sMode){for(const oEntry of aEntries)oEntry.visible=sMode==='all'||(sMode==='invert'&&!oEntry.visible);saveVisibility(aEntries,sMode==='none');hList.querySelectorAll('.hc-navigation-track-row input[type=checkbox]').forEach((hCheck,nIndex)=>{hCheck.checked=aEntries[nIndex].visible;});updateTotals();fnRefresh();}
+ //** -------------------------------------------------------------------
+ /** Zapíše změny výběru v pořadí kliknutí a oznámí chybu ukládání. */
+ function saveVisibility(aChanges,bClear=false){
+  if(!oStorage?.visibility)return;
+  const aShown=[],aHidden=[];
+  for(const oEntry of aChanges){if(oEntry.id)(oEntry.visible?aShown:aHidden).push(oEntry.id);}
+  if(!bClear&&!aShown.length&&!aHidden.length)return;
+  pVisibility=pVisibility.then(()=>oStorage.visibility({shown:aShown,hidden:aHidden,clear:bClear})).catch(oError=>{
+   if(!bDestroyed)report(oError);
+  });
+ }
  /** Uloží lokální kopii vzhledu a polohu karty, nikdy údaje jízd. Serverové rozměry ukládá globální dialog. */
  function saveCard(){if(!sPreferenceKey)return;try{localStorage.setItem(sPreferenceKey,JSON.stringify(oCardPrefs));}catch(oError){/* Nedostupné úložiště nebrání práci. */}}
  /** Omezí rozměry a polohu karty na aktuální prostor mapy; bez změny mapových dat. */
@@ -675,7 +687,7 @@ window.HcNavigationTracks = function (oOptions) {
   const nExistingBytes=[...new Set(aEntries.map(oEntry=>oEntry.file))].reduce((nSum,oItem)=>nSum+oItem.size,0);
   if(!oStorage&&nExistingBytes+oFile.size>24*1024*1024)throw new Error('GPX_LIMIT');
   const aTracks=await oCore.parseFile(oFile,oFile.name);if(bDestroyed)return [];
-  const aNew=aTracks.map(oTrack=>({track:oTrack,stats:oCore.analyze(oTrack),file:oFile,name:oTrack.name||sPath,color:aColors[0],visible:true,cache:new Map()}));
+  const aNew=aTracks.map(oTrack=>({track:oTrack,stats:oCore.analyze(oTrack),file:oFile,name:oTrack.name||sPath,color:aColors[0],visible:!oStorage,cache:new Map()}));
   if(!oStorage&&(aEntries.length+aNew.length>24||aEntries.reduce((nSum,oItem)=>nSum+(oItem.track.samples?.length??oItem.stats.count),0)+aNew.reduce((nSum,oItem)=>nSum+(oItem.track.samples?.length??oItem.stats.count),0)>200000))throw new Error('GPX_LIMIT');
   const aAdded=[];
   for(const [nIndex,oEntry] of aNew.entries()){
@@ -701,13 +713,17 @@ window.HcNavigationTracks = function (oOptions) {
      catch(oError){aErrors.push(importError(oError.message)+' · '+oFile.name);}
     }else await processFile(oFile,oFile.name);
    }
-   if(!bDestroyed){if(oStorage){aPageHistory.length=0;const bRestored=await restore(0);if(bDestroyed||!bRestored)return;if(oLast)oLast=aEntries.find(oEntry=>oEntry.id===oLast.id)||null;}if(oLast&&nImported===1)select(oLast);else{if(oLast){aCompared=null;oSelected=null;oCursor=null;fnFit(oLast.track);}update();fnRefresh();}hStatus.textContent=fnTr('Imported tracks')+': '+nImported+' · '+fnTr('Invalid recovered tracks')+': '+nInvalid+' · '+fnTr('Skipped files')+': '+aErrors.length; if(aErrors.length)hStatus.textContent+=' | '+aErrors.join(' | ');if(!oStorage)hStatus.textContent+=' | '+fnTr('Tracks are temporary until exported.');else if(nNextPage!==null)hStatus.textContent+=' | '+fnTr('More tracks on next page.');}
+   if(!bDestroyed){if(oStorage){aPageHistory.length=0;const bRestored=await restore(0);if(bDestroyed||!bRestored)return;if(oLast)oLast=aEntries.find(oEntry=>oEntry.id===oLast.id)||null;}if(oLast&&nImported===1)select(oLast,!oStorage);else{if(oLast){aCompared=null;oSelected=null;oCursor=null;fnFit(oLast.track);}update();fnRefresh();}hStatus.textContent=fnTr('Imported tracks')+': '+nImported+' · '+fnTr('Invalid recovered tracks')+': '+nInvalid+' · '+fnTr('Skipped files')+': '+aErrors.length; if(aErrors.length)hStatus.textContent+=' | '+aErrors.join(' | ');if(!oStorage)hStatus.textContent+=' | '+fnTr('Tracks are temporary until exported.');else if(nNextPage!==null)hStatus.textContent+=' | '+fnTr('More tracks on next page.');}
   }finally{hInput.value='';bBusy=false;hInput.disabled=false;}
  }
  hInput.onchange=()=>void importFiles();updateTotals();
  /** Načte jednu stránku autorizovaných originálů a analyzuje ji. Další stránka začíná prvním nevešlým záznamem; neomezuje trvalý archiv. */
  async function restore(nStart=0){if(!oStorage)return; bBusy=true;hInput.disabled=true;hPrevious.disabled=true;hNext.disabled=true;let nSkipped=0,nBytes=0,nPoints=0;
-  try{const aRows=await oStorage.list();if(bDestroyed)return;
+  try{
+   await pVisibility;if(bDestroyed)return;
+   const aRows=await oStorage.list();if(bDestroyed)return;
+   if(nStart===0&&!aPageHistory.length){aRows.sort((oLeft,oRight)=>Number(oRight.visible===true)-Number(oLeft.visible===true));aPageIds=aRows.map(oRow=>oRow.id);}
+   else{const oOrder=new Map(aPageIds.map((sId,nIndex)=>[sId,nIndex]));aRows.sort((oLeft,oRight)=>(oOrder.get(oLeft.id)??Infinity)-(oOrder.get(oRight.id)??Infinity));}
    if(nStart>=aRows.length&&nStart>0){nStart=0;aPageHistory.length=0;}
    nPageStart=nStart;nNextPage=null;aCompared=null;aEntries.length=0;oFocused=null;oSelected=null;oCursor=null;
    for(let nIndex=nStart;nIndex<aRows.length;nIndex++){
@@ -716,7 +732,7 @@ window.HcNavigationTracks = function (oOptions) {
     try{const oFile=await oStorage.file(oRow.id,oRow.filename),aTracks=await oCore.parseFile(oFile,oFile.name),oTrack=aTracks[Number(oRow.track_index)];if(!oTrack)throw new Error('Invalid file.');const oStats=oCore.analyze(oTrack);
      const nSamples=oTrack.samples?.length??oStats.count;
      if(nPoints+nSamples>200000){nNextPage=nIndex;break;}
-     if(bDestroyed)break;nBytes+=oFile.size;nPoints+=nSamples;aEntries.push({id:oRow.id,permission:oRow.permission,track:oTrack,stats:oStats,file:oFile,name:oRow.name,color:aColors[aEntries.length%aColors.length],visible:true,cache:new Map()});
+     if(bDestroyed)break;nBytes+=oFile.size;nPoints+=nSamples;aEntries.push({id:oRow.id,permission:oRow.permission,track:oTrack,stats:oStats,file:oFile,name:oRow.name,color:aColors[aEntries.length%aColors.length],visible:oRow.visible===true,cache:new Map()});
     }catch(oError){nSkipped++;}
    }
    if(!bDestroyed){update();fnRefresh();hPages.hidden=!aPageHistory.length&&nNextPage===null;hStatus.textContent=fnTr('Loaded tracks')+': '+aEntries.length+' / '+aRows.length+(nSkipped?' · '+fnTr('Skipped files')+': '+nSkipped:'')+(nNextPage!==null?' · '+fnTr('More tracks on next page.'):'');}return !bDestroyed;

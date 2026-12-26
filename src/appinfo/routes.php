@@ -1,4 +1,5 @@
 <?php
+/* 2026-12-26 / 1.9.14: vrstvy hranic a stav přípravy mimo výřez mapy. */
 /* 2026-12-15 / 1.8.9: volitelný zoom, časové meze médií a práce s cache. Předpony h prvek, s text, a pole, n číslo, o objekt, b příznak, fn funkce. */
 /* 2026-12-14 / 1.8.3: karty, volba složky a Dashboard. Předpony s text, n číslo, a pole, o objekt, h prvek, b logická hodnota, fn funkce. */
 /* 2026-12-14 / 1.8.0: samostatná vrstva fotografií a její index. Předpony s text, n číslo, a pole, o objekt, h prvek či stream, b logická hodnota, fn funkce, m smíšený typ. */
@@ -6,6 +7,15 @@
 
 return [
     'routes' => [
+        ['name'=>'transit#settings','url'=>'/api/transit/settings','verb'=>'GET'],
+        ['name'=>'transit#save','url'=>'/api/transit/settings','verb'=>'PUT'],
+        ['name'=>'transit#importFeed','url'=>'/api/transit/import','verb'=>'POST'],
+        ['name'=>'transit#viewport','url'=>'/api/transit/viewport','verb'=>'GET'],
+        ['name'=>'transit#preparation','url'=>'/api/transit/preparation','verb'=>'GET'],
+        ['name'=>'page#czechRegions','url'=>'/api/map/czech-regions','verb'=>'GET'],
+        ['name'=>'settings#saveCzechRegions','url'=>'/api/map/czech-regions','verb'=>'PUT'],
+        ['name'=>'page#regions','url'=>'/api/map/regions/{country}','verb'=>'GET','requirements'=>['country'=>'[a-z]{2}']],
+        ['name'=>'settings#saveRegions','url'=>'/api/map/regions/{country}','verb'=>'PUT','requirements'=>['country'=>'[a-z]{2}']],
         ['name'=>'settings#order','url'=>'/api/settings/order','verb'=>'GET'],
         ['name'=>'settings#saveOrder','url'=>'/api/settings/order','verb'=>'PUT'],
         ['name'=>'photo#folders','url'=>'/api/photos/folders','verb'=>'GET'],
@@ -69,6 +79,7 @@ return [
 
         ['name'=>'track#index','url'=>'/api/tracks','verb'=>'GET'],
         ['name'=>'track#create','url'=>'/api/tracks','verb'=>'POST'],
+        ['name'=>'track#visibility','url'=>'/api/tracks/visibility','verb'=>'PUT'],
         ['name'=>'track#export','url'=>'/api/tracks/export','verb'=>'POST'],
         ['name'=>'track#file','url'=>'/api/tracks/{id}/file','verb'=>'GET'],
         ['name'=>'track#rename','url'=>'/api/tracks/{id}','verb'=>'PUT'],

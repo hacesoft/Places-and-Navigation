@@ -1,5 +1,83 @@
 # Changelog
 
+## 2.0.0 (2026-12-26)
+
+Changes for users upgrading from 1.8.17.
+
+- **Navigate to any address.** Open the route planner with a destination from search or enter the address directly. Follow a calculated route with GPS in the open app or hand it off to external navigation.
+- **Public transport on the map.** Enable stops and routes by country and source. The catalogue includes Czech, Slovak, Austrian, Greek, Croatian and Hungarian presets, links for other countries, nationwide Czech stops and ferry support where data is available.
+- **Use your own transit data.** Import a GTFS ZIP or GeoJSON, use a Nextcloud file or configure a remote URL. Move custom regions and settings as JSON. API keys are stored separately and excluded from exports.
+- **Track data preparation.** Nextcloud background jobs prepare local map tiles and check remote feeds. View the stage and measured percentages for all enabled file-based sources, including those outside the map area. The last available data can be used during outages. Overpass has a separate cache and status.
+- **Read stops and routes more easily.** Hover or tap to see route labels and pin them when needed. Use individual line colors, one common color or a stops-only view. Unavailable sources show the cause and a retry option.
+- **Regional boundaries in eight countries.** Toggle Czechia, Slovakia, Austria, Germany, the Netherlands, Greece, Croatia and Hungary separately. Boundary files are bundled per country. The Czech coordinates are formatted as readable multiline JSON.
+- **Show the GPS tracks you choose.** Tracks start hidden on a fresh setup, and selected tracks are remembered per account. The main Save button also commits transit choices.
+
+Requires Nextcloud 35, PHP 8.3+ and active HC Shared App Core 0.31.7+. The transport layer provides map data. Check timetables and live departures with the provider.
+
+## 1.9.14 (2026-12-26)
+
+- Add regional boundaries for eight countries and extend the Athens, Croatian and Budapest source catalogue. Show background preparation for enabled sources regardless of the viewed map area.
+
+## 1.9.13 (2026-12-26)
+
+- Show transport preparation stages and measured percentages. Explain Overpass outages separately and group Czech sources and the boundary switch in one tab.
+
+## 1.9.12 (2026-12-25)
+
+- The main Save button also saves public transport source changes. Load Czech region boundaries through the Nextcloud app route and save their visibility separately.
+
+## 1.9.11 (2026-12-25)
+
+- Prepare local tiles on first use for public, authenticated and imported GTFS and GeoJSON sources. Refresh remote data conditionally in the background and keep the last valid tiles during outages.
+
+## 1.9.10 (2026-12-25)
+
+- Add an optional overlay for all 14 Czech regional boundaries, using bundled ČÚZK data and an account preference.
+
+## 1.9.9 (2026-12-25)
+
+- Scope Overpass timeouts to the requested area. Distinguish skipped queries, previous failures and saved data displayed after a failed refresh.
+
+## 1.9.8 (2026-12-25)
+
+- GPS tracks are hidden by default and the selection is saved per account. Transit notices work with mouse clicks and show causes separately from attribution. Add indexed nationwide Czech bus, urban and rail stops.
+
+## 1.9.7 (2026-12-24)
+
+- Choose per-route colors, a single color or hidden lines in public transport settings. Spread stops across dense map views and name unavailable data sources in the status panel.
+
+## 1.9.6 (2026-12-24)
+
+- Lay out stop markers and names without overlap and position transit status above the map scale. Distinguish routes sharing a provider color and preserve all routes assigned to the same GTFS shape.
+
+## 1.9.5 (2026-12-24)
+
+- Prepare local map tiles from public and imported GTFS. The scheduler checks public archives conditionally. Draw route-specific colors and parallel lines on shared segments.
+
+## 1.9.4 (2026-12-24)
+
+- Click to pin a transit-route label for screenshots. Overpass failures are shown in expandable details when transit data is available, and retry targets the failed source.
+
+## 1.9.3 (2026-12-23)
+
+- Fix IDS JMK downloads, persist public GTFS archives and load OpenStreetMap separately. Transit stops have consistent markers and names, and routes show labels on hover or tap.
+
+## 1.9.2 (2026-12-23)
+
+- Prefill verified GTFS URLs, show download and registration links, import GTFS/GeoJSON directly and display actionable transport source errors.
+
+## 1.9.1 (2026-12-23)
+
+- Add an optional public transport overlay with regional sources, stops and routes. Account settings support custom regions, OpenStreetMap, GeoJSON and GTFS.
+
+## 1.9.0 (2026-12-23)
+
+- This release is based on 1.8.18 and includes route planning to an address and GPS route following within the app.
+
+## 1.8.18 (2026-12-22)
+
+- Plan a route to an address even when there are no saved places. Address search results can open the planner with the destination prefilled.
+
 ## 1.8.17 (2026-12-17)
 
 - Follow route is available for planned routes and recorded rides. It displays remaining distance, a direction arrow, off-route status and arrival. GPS processing runs locally while the app is open.

@@ -1,0 +1,300 @@
+[
+  {
+    "id": "brno",
+    "country": "CZ",
+    "name": "Jihomoravský kraj · IDS JMK",
+    "bounds": [
+      48.6,
+      15.46,
+      49.7,
+      17.79
+    ],
+    "provider": "KORDIS JMK",
+    "url": "https://kordis-jmk.cz/gtfs/gtfs.zip",
+    "access": "public",
+    "dataUrl": "https://kordis-jmk.cz/gtfs/gtfs.zip",
+    "credit": "KORDIS JMK · IDS JMK",
+    "downloadPage": "https://kordis-jmk.cz/gtfs/gtfs.zip"
+  },
+  {
+    "id": "praha",
+    "country": "CZ",
+    "name": "Praha · PID",
+    "bounds": [
+      49.42,
+      13.7,
+      50.69,
+      15.82
+    ],
+    "provider": "PID",
+    "url": "https://pid.cz/o-systemu/opendata/",
+    "access": "public",
+    "dataUrl": "https://data.pid.cz/PID_GTFS.zip",
+    "credit": "PID · ROPID a IDSK · CC BY",
+    "downloadPage": "https://pid.cz/o-systemu/opendata/"
+  },
+  {
+    "id": "ostrava",
+    "country": "CZ",
+    "name": "Ostrava · ODIS",
+    "bounds": [
+      49.38,
+      17.56,
+      50.3,
+      18.87
+    ],
+    "provider": "Dopravní podnik Ostrava",
+    "url": "https://www.kodis.cz/",
+    "access": "reference",
+    "downloadPage": "https://www.dpo.cz/jizdni-rady/plan-site.html",
+    "downloadFormat": "PDF / JPG"
+  },
+  {
+    "id": "cz",
+    "country": "CZ",
+    "name": "Česko · autobusy a MHD",
+    "bounds": [
+      48.5,
+      12.0,
+      51.1,
+      18.9
+    ],
+    "provider": "JrUtil",
+    "url": "https://data.jr.ggu.cz/",
+    "access": "public",
+    "downloadPage": "https://data.jr.ggu.cz/",
+    "secondary": "CIS JŘ",
+    "secondaryUrl": "https://md.gov.cz/Dokumenty/Verejna-doprava/Jizdni-rady,-kalendare-pro-jizdni-rady,-metodi-(1)/Jizdni-rady-verejne-dopravy",
+    "downloadFormat": "GTFS ZIP",
+    "dataUrl": "https://data.jr.ggu.cz/results/latest/JDF_merged_GTFS.zip",
+    "credit": "JrUtil · CIS JŘ · © OpenStreetMap contributors",
+    "stopMode": ""
+  },
+  {
+    "id": "cz-train",
+    "country": "CZ",
+    "name": "Česko · železnice",
+    "bounds": [
+      48.5,
+      12.0,
+      51.1,
+      18.9
+    ],
+    "provider": "JrUtil",
+    "url": "https://data.jr.ggu.cz/",
+    "access": "public",
+    "dataUrl": "https://data.jr.ggu.cz/results/latest/CZPTT_GTFS.zip",
+    "credit": "JrUtil · Správa železnic · © OpenStreetMap contributors",
+    "downloadPage": "https://data.jr.ggu.cz/",
+    "downloadFormat": "GTFS ZIP",
+    "stopMode": "train"
+  },
+  {
+    "id": "sk",
+    "name": "Slovensko · IDS BK / ŽSR",
+    "bounds": [
+      47.72,
+      16.82,
+      49.62,
+      22.58
+    ],
+    "provider": "IDS BK · Bratislava",
+    "url": "https://www.idsbk.sk/system/open-data/",
+    "access": "public",
+    "secondary": "ŽSR",
+    "secondaryUrl": "https://data.slovensko.sk/datasety/ca4cb74c-7192-4198-b074-34acd9d295e7",
+    "downloadPage": "https://www.idsbk.sk/system/open-data/",
+    "dataUrl": "https://www.arcgis.com/sharing/rest/content/items/aba12fd2cbac4843bc7406151bc66106/data",
+    "credit": "IDS BK · Dopravný podnik Bratislava",
+    "country": "SK"
+  },
+  {
+    "id": "de",
+    "name": "Deutschland",
+    "bounds": [
+      47.23,
+      5.83,
+      55.1,
+      15.06
+    ],
+    "provider": "DELFI",
+    "url": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+    "access": "account",
+    "registrationUrl": "https://www.opendata-oepnv.de/ht/de/standards/registrierung",
+    "downloadPage": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite?tx_vrrkit_view%5Baction%5D=details&tx_vrrkit_view%5Bcontroller%5D=View&tx_vrrkit_view%5Bdataset_name%5D=deutschlandweite-sollfahrplandaten-gtfs",
+    "downloadFormat": "GTFS ZIP",
+    "country": "DE"
+  },
+  {
+    "id": "at",
+    "name": "Österreich",
+    "bounds": [
+      46.35,
+      9.52,
+      49.03,
+      17.17
+    ],
+    "provider": "Wiener Linien · Wien",
+    "url": "https://www.data.gv.at/datasets/ab4a73b6-1c2d-42e1-b4d9-049e04889cf0?locale=de",
+    "access": "public",
+    "downloadPage": "https://www.data.gv.at/datasets/ab4a73b6-1c2d-42e1-b4d9-049e04889cf0?locale=de",
+    "dataUrl": "https://www.wienerlinien.at/ogd_realtime/doku/ogd/gtfs/gtfs.zip",
+    "credit": "Stadt Wien · Wiener Linien · CC BY 4.0",
+    "secondary": "Mobilitätsdaten Österreich",
+    "secondaryUrl": "https://www.mobilitydata.gv.at/en/daten/soll-fahrplandaten-gtfs",
+    "country": "AT"
+  },
+  {
+    "id": "london",
+    "name": "London",
+    "bounds": [
+      51.26,
+      -0.56,
+      51.73,
+      0.34
+    ],
+    "provider": "Transport for London",
+    "url": "https://tfl.gov.uk/info-for/open-data-users/",
+    "access": "key",
+    "registrationUrl": "https://api-portal.tfl.gov.uk/",
+    "downloadPage": "https://bus.data.tfl.gov.uk/",
+    "downloadFormat": "TfL Unified API / CSV / TransXChange",
+    "country": "GB"
+  },
+  {
+    "id": "nl",
+    "country": "NL",
+    "name": "OpenOV",
+    "bounds": [
+      50.69,
+      3.32,
+      53.62,
+      7.26
+    ],
+    "provider": "OpenOV",
+    "url": "https://gtfs.ovapi.nl/openov-nl/",
+    "access": "reference",
+    "downloadPage": "https://gtfs.ovapi.nl/openov-nl/",
+    "downloadFormat": "GTFS ZIP",
+    "noteKey": "The nationwide archive currently exceeds the supported download size."
+  },
+  {
+    "id": "athens-rail",
+    "country": "GR",
+    "name": "Αθήνα · STASY",
+    "bounds": [
+      37.74,
+      23.41,
+      38.23,
+      24.09
+    ],
+    "provider": "OASA · STASY",
+    "url": "https://data.nap.gov.gr/dataset/dromologia-statherwn-metro-hsap-tram",
+    "access": "public",
+    "dataUrl": "https://data.gov.gr/dataset/4e897a75-975a-4ce7-af65-f32ea01f93b9/resource/5e3858ee-d9ba-48c2-9015-744ea160976d/download/stasy_gtfs.zip",
+    "credit": "OASA · STASY · CC BY 4.0",
+    "noteKey": "The publisher archive has no route shapes. Only stops are displayed.",
+    "scheduleMayBeExpired": true
+  },
+  {
+    "id": "athens-road",
+    "country": "GR",
+    "name": "Αθήνα · OSY",
+    "bounds": [
+      37.62,
+      23.26,
+      38.37,
+      24.18
+    ],
+    "provider": "OASA · OSY",
+    "url": "https://data.nap.gov.gr/dataset/dromologia-odikwn-lewforeia-trolei",
+    "access": "public",
+    "dataUrl": "https://data.gov.gr/dataset/fb049bb1-aea6-4443-95fa-8b941dd6a057/resource/119db488-16ea-4c76-b560-41c472872390/download/osy_gtfs.zip",
+    "credit": "OASA · OSY · CC BY 4.0",
+    "scheduleMayBeExpired": true
+  },
+  {
+    "id": "zagreb",
+    "country": "HR",
+    "name": "Zagreb · ZET",
+    "bounds": [
+      45.53,
+      15.57,
+      46.13,
+      16.4
+    ],
+    "provider": "ZET",
+    "url": "https://www.zet.hr/odredbe/datoteke-u-gtfs-formatu/669",
+    "access": "public",
+    "dataUrl": "https://www.zet.hr/gtfs-scheduled/latest",
+    "credit": "ZET · Open Licence Croatia",
+    "downloadPage": "https://www.zet.hr/gtfs2"
+  },
+  {
+    "id": "croatia-rail",
+    "country": "HR",
+    "name": "Hrvatska · HŽPP",
+    "bounds": [
+      42.35,
+      13.43,
+      46.62,
+      19.5
+    ],
+    "provider": "HŽ Putnički prijevoz",
+    "url": "https://www.promet-info.hr/en/datasets_details?id=95df8225-6741-acc6-f7f2-2f9b7d0902f6",
+    "access": "public",
+    "dataUrl": "https://www.hzpp.hr/GTFS_files.zip",
+    "credit": "HŽ Putnički prijevoz",
+    "noteKey": "The publisher archive has no route shapes. Only stops are displayed."
+  },
+  {
+    "id": "pula",
+    "country": "HR",
+    "name": "Pula · Pulapromet",
+    "bounds": [
+      44.69,
+      13.69,
+      45.1,
+      14.18
+    ],
+    "provider": "Pulapromet",
+    "url": "https://www.promet-info.hr/en/datasets_details?id=fe5b8298-cdb7-bdde-9ee9-970c7770b791",
+    "access": "account",
+    "registrationUrl": "https://www.promet-info.hr/en/",
+    "downloadPage": "https://b2b.promet-info.hr/dc/b2b.gtfs.pulapromet",
+    "downloadFormat": "GTFS ZIP"
+  },
+  {
+    "id": "jadrolinija",
+    "country": "HR",
+    "name": "Jadrolinija",
+    "bounds": [
+      42.35,
+      13.43,
+      45.64,
+      18.65
+    ],
+    "provider": "Jadrolinija",
+    "url": "https://www.promet-info.hr/en/datasets_details?id=80c8e812-c10a-d24b-17ef-ac9640f43e0e",
+    "access": "account",
+    "registrationUrl": "https://www.promet-info.hr/en/",
+    "downloadPage": "https://b2b.promet-info.hr/dc/b2b.gtfs.jl",
+    "downloadFormat": "GTFS ZIP"
+  },
+  {
+    "id": "budapest",
+    "country": "HU",
+    "name": "Budapest · BKK",
+    "bounds": [
+      47.18,
+      18.72,
+      47.78,
+      19.62
+    ],
+    "provider": "BKK",
+    "url": "https://opendata.bkk.hu/data-sources",
+    "access": "public",
+    "dataUrl": "https://go.bkk.hu/api/static/v1/public-gtfs/budapest_gtfs.zip",
+    "credit": "BKK Zrt. · CC BY 4.0"
+  }
+]
